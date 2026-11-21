@@ -546,3 +546,59 @@ html.js .snt [data-monster] {
     opacity: 1;
   }
 }
+
+/* ---------- Skill&Tell Pirates ---------- */
+/* Weathered print: the title shows through a tiled scratch/speck mask. */
+.pirates-ink {
+  -webkit-mask-image: url(/images/pirates/grunge.png);
+  mask-image: url(/images/pirates/grunge.png);
+  -webkit-mask-size: 340px;
+  mask-size: 340px;
+}
+/* Soft moonlit swell along the bottom of the section */
+.pirates-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='24' viewBox='0 0 240 24'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12' fill='none' stroke='%239d4edd' stroke-opacity='.35' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 240px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000);
+  mask-image: linear-gradient(to bottom, transparent, #000);
+  animation: pirates-swell 14s linear infinite;
+}
+@keyframes pirates-swell { to { background-position: 240px 0; } }
+
+/* Poster-style button: angled corners, orange rim, dark hull */
+.pirates-btn {
+  --cut: 14px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.6rem 0.85rem 1.9rem;
+  font-family: compacta, sans-serif;
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #efe6d8;
+  background: linear-gradient(90deg, #ff6d00, #ffb066 50%, #ff6d00);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  transition: color 0.3s;
+}
+.pirates-btn::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  --c: calc(var(--cut) - 1px);
+  background: linear-gradient(180deg, #1a0132, #0a001a);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  transition: background 0.4s;
+}
+.pirates-btn:hover { color: #fff; }
+.pirates-btn:hover::before { background: linear-gradient(180deg, #4a1a10, #1a0132); }
+.pirates-btn:focus-visible { outline: none; }
+.pirates-btn:focus-visible::before { inset: 3px; background: linear-gradient(180deg, #4a1a10, #1a0132); }
+@media (prefers-reduced-motion: reduce) { .pirates-waves { animation: none; } }
+@keyframes pirates-bob { 0%, 100% { transform: translate(-50%, 0) rotate(-3deg); } 50% { transform: translate(-50%, -3px) rotate(3deg); } }
+/* globals.css sets futura on every element (* {}), so nested spans need to inherit the display font */
+.pirates .font-compacta *, .pirates-btn * { font-family: inherit; }

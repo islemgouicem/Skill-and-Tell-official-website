@@ -6,6 +6,7 @@ const PAGES = [
   { path: "/events", changeFrequency: "weekly", priority: 0.9 },
   { path: "/missions", changeFrequency: "weekly", priority: 0.9 },
   { path: "/register", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/pirates", changeFrequency: "monthly", priority: 0.8 },
   { path: "/team", changeFrequency: "monthly", priority: 0.8 },
   { path: "/partner", changeFrequency: "monthly", priority: 0.8 },
   { path: "/register/odyssea", changeFrequency: "monthly", priority: 0.6 },

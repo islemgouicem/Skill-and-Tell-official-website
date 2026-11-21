@@ -3,6 +3,7 @@ import Hero from "./features/home/Hero";
 import ValuesMarquee from "./features/home/ValuesMarquee";
 import About from "./features/home/About";
 import Stats from "./features/home/Stats";
+import Pirates from "./features/home/Pirates";
 import Missions from "./features/home/Missions";
 import EventsHighlight from "./features/home/EventsHighlight";
 import TeamTeaser from "./features/home/TeamTeaser";
@@ -26,6 +27,7 @@ export default async function Page() {
       <ValuesMarquee />
       <About />
       <Stats />
+      <Pirates />
       <Missions />
       <EventsHighlight />
       <TeamTeaser teamMembers={teamMembers} />
