@@ -462,7 +462,10 @@
 .eun-field > span em { font-style: normal; color: var(--berry); }
 .eun-input { width: 100%; border: 0; border-bottom: 2px solid rgba(30, 58, 120, .35); background: transparent; padding: 8px 2px 6px; font-family: var(--body); font-size: 1rem; color: var(--ink); outline: none; border-radius: 0; transition: border-color .2s, background .2s; }
 .eun-input::placeholder { color: rgba(77, 90, 133, .5); }
-.eun-input:focus { border-color: var(--rose); background: linear-gradient(transparent 68%, rgba(246, 187, 214, .4) 68%); }
+.eun-input:focus { border-color: var(--rose); }
+/* focus = a pink highlighter stroke over the typed text itself (width set from JS) */
+input.eun-input { background-image: linear-gradient(100deg, rgba(246, 187, 214, 0) 0, rgba(246, 187, 214, .9) 5px, rgba(246, 187, 214, .85) calc(100% - 5px), rgba(246, 187, 214, 0) 100%); background-repeat: no-repeat; background-position: 0 58%; background-size: 0 68%; transition: background-size .28s ease, border-color .2s; }
+input.eun-input:focus { background-size: var(--hlw, 0px) 68%; }
 select.eun-input { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='M3 5l4 4 4-4' fill='none' stroke='%231e3a78' stroke-width='2' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 4px center; padding-right: 24px; cursor: pointer; }
 textarea.eun-input { min-height: 130px; resize: vertical; border: 2px solid rgba(30, 58, 120, .22); border-radius: 8px; padding: 10px 12px; background: rgba(255, 255, 255, .7); line-height: 1.6; }
 .eun-field.has-error .eun-input { border-color: var(--berry); }
@@ -694,7 +697,7 @@ textarea.eun-input { min-height: 130px; resize: vertical; border: 2px solid rgba
 .eun-where > img { width: 100%; height: auto; display: block; }
 .eun-where__in { position: absolute; left: 33%; right: 7%; top: 24%; bottom: 16%; display: flex; flex-direction: column; justify-content: center; color: var(--navy); line-height: 1; }
 .eun-where__k { font-family: var(--bebas); letter-spacing: .3em; font-size: clamp(.72rem, .8vw, .85rem); color: var(--berry); }
-.eun-where b { font-family: var(--display); font-weight: 400; font-size: clamp(2.3rem, 3vw, 3.1rem); line-height: .82; margin: 3px 0 4px; }
+.eun-where b { font-family: var(--display); font-weight: 400; font-size: clamp(2.3rem, 3vw, 3.1rem); line-height: .82; margin: 3px 0 2px; }
 .eun-where__s { font-family: var(--bebas); letter-spacing: .14em; font-size: clamp(.74rem, .85vw, .9rem); white-space: nowrap; }
 .eun-where__globe { position: absolute; left: 5%; top: 30%; width: 25%; rotate: -12deg;  }
 .eun-where__globe img { width: 100%; height: auto; display: block; }
@@ -776,7 +779,7 @@ textarea.eun-input { min-height: 130px; resize: vertical; border: 2px solid rgba
 @media (max-height: 760px) and (min-width: 901px) {
   .eun-piece--post, .eun-piece--count, .eun-piece--date { width: clamp(140px, 11vw, 170px); }
 }
-.eun-gridcard__clip { rotate: -12deg; top: -50px; }
+.eun-gridcard__clip { rotate: -12deg; top: -64px; }
 @media (max-width: 900px) {
   .eun-piece--count, .eun-piece--date { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 150px; }
 }
@@ -835,3 +838,45 @@ textarea.eun-input { min-height: 130px; resize: vertical; border: 2px solid rgba
 .eun-postcard__links svg { width: 1.1em; height: 1.1em; flex: none; }
 .eun-postcard__stamp { width: clamp(108px, 10vw, 136px); rotate: 4deg; }
 .eun-postcard__stamps { height: clamp(160px, 15vw, 200px); }
+
+/* village: the S&T stamp in white on the navy album (baked white, no CSS filter) */
+.eun-pstamp--snt > img { position: relative; inset: auto; width: 88%; height: auto; opacity: .92; }
+
+/* form steps are <section>s; the site-wide stylesheet clips sections, which cut the
+   selected outline of the left/right availability notes */
+.eun2 .eun-step { overflow: visible; }
+
+/* ================================================================== SPONSORS */
+.eun-spons__head { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.eun-spons__thanks { position: absolute; right: max(0px, calc(50% - 26rem)); top: 1.2rem; font-size: clamp(1.6rem, 2.6vw, 2.3rem); color: var(--berry); rotate: -8deg; }
+.eun-spons__sheet { --margin: 0px; position: relative; max-width: 1040px; margin: clamp(2.6rem, 5vw, 4rem) auto 0; padding: clamp(2.6rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem); border-radius: 10px; box-shadow: 0 2px 2px rgba(0, 0, 0, .05), 0 34px 44px -30px rgba(20, 35, 90, .65); background-image: repeating-linear-gradient(to bottom, transparent 0 35px, rgba(73, 120, 200, .16) 35px 36px); }
+.eun-spons__sheet::before, .eun-spons__sheet::after { content: ""; position: absolute; top: -14px; width: 120px; height: 30px; background: rgba(246, 187, 214, .85); clip-path: polygon(3% 0, 97% 6%, 100% 50%, 96% 100%, 2% 94%, 0 50%); }
+.eun-spons__sheet::before { left: 8%; rotate: -4deg; }
+.eun-spons__sheet::after { right: 8%; rotate: 5deg; background: rgba(159, 223, 235, .85); }
+.eun-spons__board { display: flex; flex-direction: column; align-items: center; gap: clamp(2.4rem, 4vw, 3.4rem); }
+.eun-spons__row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(1.8rem, 3.5vw, 3rem) clamp(1.4rem, 3vw, 2.6rem); }
+
+.eun-spon { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; width: clamp(180px, 20vw, 230px); min-height: 150px; padding: 1.8rem 1.4rem 1.2rem; background: #fff; border-radius: 16px; color: var(--navy); box-shadow: 0 0 0 5px rgba(255, 255, 255, .7), 0 2px 3px rgba(20, 35, 90, .1), 0 18px 24px -18px rgba(20, 35, 90, .6); text-align: center; }
+.eun-spon--main { width: min(100%, 400px); min-height: 220px; padding: 2.4rem 2rem 1.6rem; }
+.eun-spon__tape { position: absolute; top: -13px; left: 50%; width: 92px; height: 26px; translate: -50% 0; rotate: -3deg; clip-path: polygon(3% 0, 97% 6%, 100% 50%, 96% 100%, 2% 94%, 0 50%); background: rgba(246, 187, 214, .85); }
+.eun-spon__tape[data-tone="cyan"] { background: rgba(159, 223, 235, .88); rotate: 4deg; }
+.eun-spon__tape[data-tone="cream"] { background: rgba(255, 241, 168, .9); rotate: -5deg; }
+.eun-spon__tape[data-tone="peri"] { background: rgba(201, 213, 255, .9); rotate: 3deg; }
+.eun-spon__logo { display: grid; place-items: center; width: 100%; height: 80px; }
+.eun-spon--main .eun-spon__logo { height: 130px; }
+.eun-spon__logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+.eun-spon__name { font-family: var(--bebas); letter-spacing: .14em; font-size: .85rem; color: var(--muted); line-height: 1.2; }
+.eun-spon--main .eun-spon__name { font-size: .95rem; color: var(--berry); }
+
+.eun-spon--open { background: rgba(255, 250, 240, .7); border: 2.5px dashed rgba(30, 58, 120, .35); box-shadow: none; gap: .4rem; transition: border-color .25s, background .25s; }
+.eun-spon--open:hover { border-color: var(--rose); background: #fff; }
+.eun-spon__plus { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pink); color: var(--navy); font-family: var(--display); font-size: 2rem; line-height: 1; }
+.eun-spon__open-title { font-family: var(--display); font-size: 1.7rem; line-height: .9; margin-top: .4rem; }
+.eun-spon__open-link { font-weight: 700; font-size: .9rem; color: var(--berry); }
+
+@media (max-width: 640px) {
+  .eun-spons__thanks { position: static; margin-top: .6rem; }
+  .eun-spon { width: min(100%, 260px); }
+}
+.eun-spons__thanks { top: -.4rem; }
+.eun-where b { font-size: 11cqw; }

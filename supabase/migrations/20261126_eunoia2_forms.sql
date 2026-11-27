@@ -27,7 +27,6 @@ create table if not exists public.eunoia2_registrations (
   tshirt_size    text not null check (tshirt_size in ('XS', 'S', 'M', 'L', 'XL', 'XXL')),
   motivation     text check (motivation is null or char_length(motivation) <= 1200),
   discovery      text check (discovery is null or char_length(discovery) <= 40),
-  news_opt_in    boolean not null default false,
   -- every teammate carries the same details as the team leader
   constraint eunoia2_members_shape_ck check (
     not jsonb_path_exists(members, '$[*] ? (!(exists(@.full_name) && exists(@.email) && exists(@.phone) && exists(@.school) && exists(@.year_of_study) && exists(@.tshirt_size)))')
@@ -89,3 +88,22 @@ alter table public.eunoia2_organizers force row level security;
 
 revoke all on table public.eunoia2_registrations from anon, authenticated, public;
 revoke all on table public.eunoia2_organizers from anon, authenticated, public;
+
+-- ---------------------------------------------------------------------------
+-- Access (added 2026-11-27): the site inserts with the anon key, like the other
+-- registration tables. Only HR admins (dashboard) can read. No client updates or deletes.
+grant insert on public.eunoia2_registrations, public.eunoia2_organizers to anon;
+grant select on public.eunoia2_registrations, public.eunoia2_organizers to authenticated;
+
+drop policy if exists "eunoia2: public insert" on public.eunoia2_registrations;
+create policy "eunoia2: public insert" on public.eunoia2_registrations for insert to anon with check (true);
+drop policy if exists "eunoia2: admins read" on public.eunoia2_registrations;
+create policy "eunoia2: admins read" on public.eunoia2_registrations for select to authenticated using (public.is_hr_admin());
+
+drop policy if exists "eunoia2: public insert" on public.eunoia2_organizers;
+create policy "eunoia2: public insert" on public.eunoia2_organizers for insert to anon with check (true);
+drop policy if exists "eunoia2: admins read" on public.eunoia2_organizers;
+create policy "eunoia2: admins read" on public.eunoia2_organizers for select to authenticated using (public.is_hr_admin());
+
+-- (2026-11-27) the "news after the event" checkbox was removed from the form
+alter table public.eunoia2_registrations drop column if exists news_opt_in;

@@ -9,9 +9,8 @@ export const metadata = {
 };
 
 export default async function RegisterDone({ searchParams }) {
-  const { track, ref } = await searchParams;
+  const { track } = await searchParams;
   const t = TRACKS[typeof track === "string" ? track : ""] ?? TRACKS.ideathon;
-  const reference = typeof ref === "string" && /^[A-Z]{3,4}-[A-F0-9]{6}$/.test(ref) ? ref : null;
   return (
     <Shell tabs="forms" activeTab={t.id}>
       <FormPage
@@ -21,7 +20,6 @@ export default async function RegisterDone({ searchParams }) {
         done={
           <Sealed
             title={t.team ? "SEE YOU, TEAM!" : "SEE YOU THERE!"}
-            reference={reference}
             backHref={`${BASE}#top`}
             lines={[`${t.title}, ${EVENT.date} at ${EVENT.place}.`, "We will confirm by email. Check your spam folder too."]}
           />

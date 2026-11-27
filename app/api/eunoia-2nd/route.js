@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/services/supabase";
 import { randomBytes } from "node:crypto";
 
 /**
@@ -6,10 +6,10 @@ import { randomBytes } from "node:crypto";
  *   kind = "participant" → public.eunoia2_registrations
  *   kind = "organizer"   → public.eunoia2_organizers
  *
- * The browser never talks to Supabase. This route runs on the server with the
- * service-role key, validates every field (the tables re-check them with
- * CHECK constraints, see supabase/migrations/20261126_eunoia2_forms.sql) and
- * returns friendly messages.
+ * Uses the site's shared Supabase connection (lib/services/supabase.js, the
+ * VITE_ keys already set on Vercel). The anon key can only INSERT into these
+ * tables; reading is limited to HR admins (see the migration). This route
+ * validates every field first and returns friendly messages.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,16 +29,11 @@ const MESSAGES = {
   duplicate_team: "A team with this name is already registered.",
   duplicate_organizer: "You have already applied to the crew with this email.",
   server_error: "We could not save your form right now. Please try again in a moment.",
+  too_fast: "That was very fast! Please check your details and send the form again.",
 };
 
 const text = (v, max) => String(v ?? "").trim().slice(0, max);
 const fail = (code, status = 400) => Response.json({ ok: false, code, message: MESSAGES[code] ?? MESSAGES.server_error }, { status });
-
-function normalizeSupabaseUrl(value) {
-  const cleaned = String(value ?? "").trim().replace(/^["']|["']$/g, "");
-  const m = cleaned.match(/^https:\/\/([a-z0-9-]+)\.supabase\.(co|in|red)/i);
-  return m ? `https://${m[1]}.supabase.${m[2]}` : "";
-}
 
 function person(body) {
   if (!body || typeof body !== "object") return null;
@@ -58,12 +53,6 @@ function person(body) {
 const reference = (prefix) => `${prefix}-${randomBytes(3).toString("hex").toUpperCase()}`;
 
 export async function POST(request) {
-  const url = normalizeSupabaseUrl(process.env.SUPABASE_URL);
-  const key = text(process.env.SUPABASE_SERVICE_ROLE_KEY, 4000).replace(/^["']|["']$/g, "");
-  if (!url || !key) {
-    console.error("[eunoia-2nd] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set");
-    return fail("server_error", 503);
-  }
   if (!(request.headers.get("content-type") ?? "").includes("application/json")) return fail("invalid_payload", 415);
 
   let body;
@@ -75,14 +64,13 @@ export async function POST(request) {
     return fail("invalid_payload");
   }
 
-  // honeypot: bots fill the hidden "website" field, humans never see it
-  if (text(body.website, 50)) return Response.json({ ok: true, reference: "EUN-000000" });
+  // anti-spam without hidden fields: bots post instantly, people need at least a few seconds
+  // to fill the form (autofill included). A real error is returned, never a fake success.
+  if (typeof body.elapsed_ms !== "number" || body.elapsed_ms < 3000) return fail("too_fast", 429);
   if (body.privacy_consent !== true) return fail("invalid_payload");
 
   const p = person(body);
   if (!p) return fail("invalid_payload");
-
-  const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   if (body.kind === "participant") {
     const track = text(body.track, 20);
@@ -109,7 +97,6 @@ export async function POST(request) {
       ...p,
       motivation: motivation || null,
       discovery: text(body.discovery, 40) || null,
-      news_opt_in: body.news_opt_in === true,
     });
     if (error) {
       if (error.code === "23505") return fail(/team/i.test(error.message) ? "duplicate_team" : "duplicate_email", 409);

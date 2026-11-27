@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion/gsap";
 import { BASE, DISCOVERY, EVENT, TRACKS } from "../content";
@@ -14,8 +14,6 @@ const initial = (track) => ({
   why: "",
   discovery: "",
   consent: false,
-  news: false,
-  website: "",
 });
 
 function validate(f) {
@@ -35,6 +33,10 @@ function validate(f) {
 
 export default function ParticipantForm({ initialTrack = "ideathon" }) {
   const router = useRouter();
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
   const [f, setF] = useState(() => initial(TRACKS[initialTrack] ? initialTrack : "ideathon"));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | signing | error
@@ -82,8 +84,7 @@ export default function ParticipantForm({ initialTrack = "ideathon" }) {
         motivation: f.why.trim(),
         discovery: f.discovery,
         privacy_consent: f.consent,
-        news_opt_in: f.news,
-        website: f.website,
+        elapsed_ms: Date.now() - openedAt.current,
       });
       setResult(data.reference ?? "");
     } catch (err) {
@@ -139,7 +140,6 @@ export default function ParticipantForm({ initialTrack = "ideathon" }) {
       aside={aside}
     >
       <form onSubmit={onSubmit} noValidate>
-        <input className="eun-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set("website")} name="website" />
 
         <Step n={next()} title="PICK YOUR TICKET" hint="The two challenges are for teams of 4. The Run is solo.">
           <div className="eun-tickets" role="radiogroup" aria-label="Track">

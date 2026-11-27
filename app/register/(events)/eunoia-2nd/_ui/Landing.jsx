@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { IMG } from "./assets";
-import { AGENDA, BASE, EVENT, PRIZES, SCHOOLS, STATS, VILLAGE, CREW_TEAMS } from "./content";
+import { AGENDA, BASE, EVENT, PRIZES, SCHOOLS, SPONSORS, STATS, VILLAGE, CREW_TEAMS } from "./content";
 import { Chapter, Check, PenMark, Spark, Wordmark } from "./bits";
 import Ticket from "./Ticket";
 import Countdown from "./Countdown";
@@ -238,8 +238,8 @@ function Programme() {
                   </div>
                 </div>
               ))}
-              <div className="eun-pstamp eun-pstamp--snt" data-stamp-item>
-                <span className="eun-snt-sticker">{pic(IMG.sntMark, "Skill&Tell Scientific Club", "80px")}</span>
+              <div className="eun-pstamp eun-pstamp--snt" style={{ rotate: "4deg" }} data-stamp-item>
+                {pic(IMG.sntStampWhite, "Skill&Tell Scientific Club stamp", "160px")}
               </div>
             </div>
           </article>
@@ -378,6 +378,57 @@ function Crew() {
   );
 }
 
+/* ------------------------------------------------------------------ SPONSORS: logos stuck on a page like stickers, 1 to many */
+const SPON_TILTS = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 2];
+const SPON_TAPES = ["pink", "cyan", "cream", "peri"];
+
+function Sponsors() {
+  const main = SPONSORS.filter((s) => s.tier === "main");
+  const rest = SPONSORS.filter((s) => s.tier !== "main");
+  const card = (s, i, big) => {
+    const Tag = s.url ? "a" : "div";
+    return (
+      <Tag
+        key={s.name}
+        className={`eun-spon${big ? " eun-spon--main" : ""}`}
+        style={{ rotate: `${SPON_TILTS[i % SPON_TILTS.length]}deg` }}
+        data-note
+        {...(s.url ? { href: s.url, target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
+        <span className="eun-spon__tape" data-tone={SPON_TAPES[i % SPON_TAPES.length]} aria-hidden="true" />
+        <span className="eun-spon__logo">{pic(IMG[s.logo], s.name, big ? "320px" : "200px")}</span>
+        <span className="eun-spon__name">{(s.role || s.name).toUpperCase()}</span>
+      </Tag>
+    );
+  };
+  return (
+    <section className="eun-section eun-spons" id="sponsors" aria-labelledby="spons-title">
+      <div className="eun-wrap">
+        <div className="eun-spons__head">
+          <Chapter n="07" kicker="sponsors & partners" id="spons-title" center>THEY MAKE IT HAPPEN</Chapter>
+          <span className="eun-spons__thanks eun-hand" aria-hidden="true">thank you!</span>
+        </div>
+
+        <div className="eun-spons__sheet eun-lined">
+          <div className="eun-spons__board" data-notes>
+            {main.length > 0 && <div className="eun-spons__row eun-spons__row--main">{main.map((s, i) => card(s, i, true))}</div>}
+            <div className="eun-spons__row">
+              {rest.map((s, i) => card(s, i + main.length, false))}
+              <a href={`mailto:${EVENT.email}?subject=EUNOIA%202nd%20edition%20partnership`} className="eun-spon eun-spon--open" style={{ rotate: "2deg" }} data-note>
+                <span className="eun-spon__plus" aria-hidden="true">+</span>
+                <span className="eun-spon__open-title">YOUR LOGO HERE</span>
+                <span className="eun-spon__open-link">Become a partner →</span>
+              </a>
+            </div>
+          </div>
+          <Spark size={28} color="#e2689a" style={{ position: "absolute", right: "6%", top: "10%" }} />
+          <Spark size={18} color="#49bdd3" style={{ position: "absolute", left: "7%", bottom: "14%" }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------------ FAQ */
 function Faq() {
   return (
@@ -385,7 +436,7 @@ function Faq() {
       <div className="eun-wrap">
         <div className="eun-faq__grid">
           <div>
-            <Chapter n="07" kicker="questions" id="faq-title">ASK US ANYTHING</Chapter>
+            <Chapter n="08" kicker="questions" id="faq-title">ASK US ANYTHING</Chapter>
             <div className="eun-faq__note">
               <div className="eun-sticky eun-sticky--pin" data-c="cyan">
                 <span className="eun-kicker" style={{ color: "var(--navy)" }}>WRITE TO US</span>
@@ -500,6 +551,7 @@ export default function Landing() {
         <Prizes />
         <Memories />
         <Crew />
+        <Sponsors />
         <Faq />
       </main>
       <Footer />

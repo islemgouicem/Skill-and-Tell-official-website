@@ -9,6 +9,8 @@ import logoSticker from "@/assets/images/eunoia-2nd/logo-sticker.webp";
 import sntMark from "@/assets/images/eunoia-2nd/snt-mark.webp";
 import waxSeal from "@/assets/images/eunoia-2nd/wax-seal.webp";
 import sntStamp from "@/assets/images/eunoia-2nd/snt-stamp.webp";
+import sntLogo from "@/assets/images/shared/logo_dark.png";
+import sntStampWhite from "@/assets/images/eunoia-2nd/snt-stamp-white.webp";
 import noteTaped from "@/assets/images/eunoia-2nd/note-taped.webp";
 import swoosh from "@/assets/images/eunoia-2nd/swoosh.webp";
 import gridCard from "@/assets/images/eunoia-2nd/grid-card.webp";
@@ -40,7 +42,7 @@ import photo3 from "@/assets/images/skillntell/events/eunoia-3.webp";
 import photo4 from "@/assets/images/skillntell/events/eunoia-4.webp";
 
 export const IMG = {
-  logo, logoWhite, logoSticker, sntMark, lightA, envelopeOpen, envFront, envBack, waxSeal, sntStamp, noteTaped, swoosh, gridCard,
+  logo, logoWhite, logoSticker, sntMark, lightA, envelopeOpen, envFront, envBack, waxSeal, sntStamp, sntStampWhite, sntLogo, noteTaped, swoosh, gridCard,
   stampFrame, sparklePair, tapePink, paperStripClip, stampNavy, paperclipBig, clipNavy, paperclipSmall, tapeStripe,
   sparklesOutline, envelopeHeart, clipboard, clipPink, clipBlue, clipSky, stampPink, globeBadge, postmark, envelopePlain, paperTorn,
 };

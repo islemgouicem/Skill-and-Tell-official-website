@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BASE, CREW_TEAMS, EVENT } from "../content";
 import Ticket from "../Ticket";
@@ -23,7 +23,11 @@ function validate(f) {
 
 export default function OrganizerForm() {
   const router = useRouter();
-  const [f, setF] = useState({ me: emptyPerson(), teams: [], availability: [], experience: "", why: "", consent: false, briefing: false, website: "" });
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
+  const [f, setF] = useState({ me: emptyPerson(), teams: [], availability: [], experience: "", why: "", consent: false, briefing: false });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
@@ -54,7 +58,7 @@ export default function OrganizerForm() {
         motivation: f.why.trim(),
         briefing: f.briefing,
         privacy_consent: f.consent,
-        website: f.website,
+        elapsed_ms: Date.now() - openedAt.current,
       });
       setReady(true);
     } catch (err) {
@@ -101,7 +105,6 @@ export default function OrganizerForm() {
       aside={aside}
     >
       <form onSubmit={onSubmit} noValidate>
-        <input className="eun-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set("website")} name="website" />
 
         <Step n="1" title="ABOUT YOU">
           <PersonFields value={f.me} onChange={set("me")} errors={errors} prefix="me." namePlaceholder="e.g. Lina Haddad" autofill />

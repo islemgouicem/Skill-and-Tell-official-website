@@ -32,7 +32,8 @@ export const CHAPTERS = [
   { id: "prizes", n: "04", label: "Prizes", short: "Prizes", color: "navy" },
   { id: "memories", n: "05", label: "Season 1", short: "S.1", color: "peri" },
   { id: "crew", n: "06", label: "Crew", short: "Crew", color: "rose" },
-  { id: "faq", n: "07", label: "FAQ", short: "FAQ", color: "sky" },
+  { id: "sponsors", n: "07", label: "Sponsors", short: "Spons.", color: "cream" },
+  { id: "faq", n: "08", label: "FAQ", short: "FAQ", color: "sky" },
 ];
 
 export const STATS = [
@@ -128,3 +129,15 @@ export const TRACKS = {
 export const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
 export const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 export const DISCOVERY = ["Instagram", "LinkedIn", "A friend", "My club", "At school", "Other"];
+
+/*
+ * Sponsors & partners. Add as many as you get: the board adapts from 1 to many.
+ *   tier: "main" = big sticker in the first row, anything else = normal size.
+ *   logo: a key of IMG in assets.js (import the logo file there first).
+ *   url:  optional link to their website.
+ *   role: optional label under the logo (e.g. "Main sponsor", "Media partner"); the name is used if empty.
+ * The Skill&Tell logo is only a placeholder until the real sponsors are known.
+ */
+export const SPONSORS = [
+  { name: "Skill&Tell Scientific Club", logo: "sntLogo", url: "https://skillntell.com", tier: "main", role: " " },
+];

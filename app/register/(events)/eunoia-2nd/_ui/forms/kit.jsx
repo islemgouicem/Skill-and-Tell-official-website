@@ -127,6 +127,27 @@ export function PersonFields({ value, onChange, errors = {}, prefix = "", namePl
 /** The page frame shared by both forms: big title, lined sheet with punch holes, a side column. */
 export function FormPage({ kicker, title, rose, intro, aside, children, done }) {
   const root = useRef(null);
+
+  // size the highlighter stroke to the text typed in the focused field
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const ctx = document.createElement("canvas").getContext("2d");
+    const measure = (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLInputElement) || !t.classList.contains("eun-input")) return;
+      const cs = getComputedStyle(t);
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const w = t.value ? ctx.measureText(t.value).width + parseFloat(cs.paddingLeft) + 6 : 0;
+      t.style.setProperty("--hlw", `${Math.min(w, t.clientWidth)}px`);
+    };
+    el.addEventListener("focusin", measure);
+    el.addEventListener("input", measure);
+    return () => {
+      el.removeEventListener("focusin", measure);
+      el.removeEventListener("input", measure);
+    };
+  }, []);
   useGSAP(
     () => {
       bakeTilts(root.current);
