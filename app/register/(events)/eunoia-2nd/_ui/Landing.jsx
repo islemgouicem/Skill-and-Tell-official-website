@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { IMG } from "./assets";
-import { AGENDA, BASE, EVENT, PRIZES, SCHOOLS, SPONSORS, STATS, VILLAGE, CREW_TEAMS } from "./content";
+import { AGENDA, BASE, CHALLENGES, EVENT, IDEATHON, SCHOOLS, SPONSORS, STATS, VILLAGE, CREW_TEAMS } from "./content";
 import { Chapter, Check, PenMark, Spark, Wordmark } from "./bits";
 import Ticket from "./Ticket";
 import Countdown from "./Countdown";
@@ -27,7 +27,7 @@ function Hero() {
             <div className="eun-where__in">
               <span className="eun-where__k">WHERE</span>
               <b>ENSIA</b>
-              <span className="eun-where__s">SIDI ABDELLAH · ALGIERS</span>
+              <span className="eun-where__s">&amp; THE PÔLE · SIDI ABDELLAH</span>
             </div>
           </div>
           <div className="eun-where__globe">{pic(IMG.globeBadge, "", "90px")}</div>
@@ -53,7 +53,7 @@ function Hero() {
             <div className="eun-hstamp">
               {pic(IMG.stampFrame, "", "200px")}
               <div className="eun-hstamp__face eun-hstamp__face--soft">
-                <span className="eun-hstamp__label">DOORS OPEN IN</span>
+                <span className="eun-hstamp__label">STARTS IN</span>
                 <Countdown variant="stamp" />
               </div>
             </div>
@@ -67,7 +67,7 @@ function Hero() {
                 <span className="eun-hstamp__day">SATURDAY</span>
                 <b className="eun-hstamp__num">12</b>
                 <span className="eun-hstamp__month">DEC 2026</span>
-                <span className="eun-hstamp__time">DOORS {EVENT.doors}</span>
+                <span className="eun-hstamp__time">FROM {EVENT.doors}</span>
               </div>
             </div>
           </div>
@@ -88,7 +88,8 @@ function Hero() {
           <div className="eun-washi" data-hero-in>2ND EDITION</div>
           <p className="eun-hero__tag" data-hero-in>{EVENT.tagline.toUpperCase()}</p>
           <div className="eun-hero__ctas" data-hero-in>
-            <Ticket href={`${BASE}/register`} stub="✦">Register now</Ticket>
+            <Ticket href={`${BASE}/register`} stub="✦">Join the Ideathon</Ticket>
+            <a href={`${BASE}/visit`} className="eun-link">Come as a visitor →</a>
             <a href={`${BASE}/organizer`} className="eun-link">Join the crew →</a>
           </div>
         </div>
@@ -98,8 +99,8 @@ function Hero() {
 }
 
 function Tapes() {
-  const a = ["Cultural Village", "Ideathon", "Business Challenge", "EUNOIA Run", "Live music", "Picnic"];
-  const b = ["Think", "Create", "Connect", "EUNOIA 2nd edition", EVENT.dateShort, "ENSIA"];
+  const a = ["Ideathon", "Off the Grid", "Open Canvas", "Cultural Village", "Certified trainings", "Runs & ping pong", "Picnic"];
+  const b = ["Think", "Create", "Connect", "EUNOIA 2nd edition", EVENT.dateShort, "ENSIA & the Pôle"];
   const row = (words) =>
     Array.from({ length: 3 }).flatMap((_, k) =>
       words.flatMap((w, i) => [<span key={`${k}-${i}`}>{w.toUpperCase()}</span>, <i key={`${k}-${i}-s`}>✦</i>]),
@@ -147,8 +148,8 @@ function About() {
               WHERE TECH MEETS HUMAN
             </Chapter>
             <p className="eun-lead" data-reveal>
-              One day at ENSIA about the link between technology and what makes us <span className="eun-hl" data-hl>human</span>: a
-              Cultural Village, two team challenges, a morning run and live music.
+              One day about human connections, and what makes us <span className="eun-hl" data-hl>human</span> in an AI-driven world:
+              an Ideathon, a Cultural Village, state-approved trainings, runs, ping pong and a picnic.
             </p>
           </div>
         </div>
@@ -170,13 +171,24 @@ function About() {
 }
 
 /* ------------------------------------------------------------------ PROGRAMME */
+function WifiOff() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 18a26 26 0 0 1 36 0M12 25a17 17 0 0 1 24 0M18 32a8 8 0 0 1 12 0" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="24" cy="39" r="3" fill="currentColor" />
+      <path d="M8 8l32 32" stroke="#e2689a" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function Programme() {
+  const [hard, open] = CHALLENGES;
   return (
     <section className="eun-section" id="programme" aria-labelledby="prog-title">
       <div className="eun-wrap">
         <div className="eun-prog__head">
           <Chapter n="02" kicker="the programme" id="prog-title" swoosh="WORLDS">ONE DAY, FOUR</Chapter>
-          <p className="eun-lead" data-reveal style={{ maxWidth: "26rem", margin: 0 }}>Pick one, or do them all.</p>
+          <p className="eun-lead" data-reveal style={{ maxWidth: "26rem", margin: 0 }}>Compete, visit, move or learn. Or do all four.</p>
         </div>
 
         <div className="eun-desk">
@@ -184,48 +196,44 @@ function Programme() {
             {pic(IMG.clipboard, "", "(max-width: 900px) 92vw, 56vw")}
             <div className="eun-clip__paper">
               <div className="eun-clip__title">THE IDEATHON</div>
-              <div className="eun-clip__hook">No internet. One messy textbook.</div>
-              <p className="eun-clip__desc">
-                Inspired by Dr. Stone. Your team turns a cluttered textbook into a clear learning roadmap, the “No-Tech Learning Pack”,
-                then pitches it to the jury.
-              </p>
+              <div className="eun-clip__hook">Human arts vs. the endless scroll.</div>
+              <p className="eun-clip__desc">{IDEATHON.question} One theme, two challenges: your team picks one.</p>
               <ul className="eun-checks">
-                <li><Check /> 10 teams of 4</li>
-                <li><Check /> 14:00, pitch at 17:00</li>
-                <li><Check /> 40,000 DA + incubation</li>
+                <li><Check /> Teams of 4, one form per team</li>
+                <li><Check /> {IDEATHON.hours}, pitches at {IDEATHON.pitch}</li>
+                <li><Check /> Pick your mode: unplugged or open</li>
               </ul>
             </div>
             <span className="eun-ink eun-clip__ink">MAIN EVENT</span>
           </article>
 
-          <article className="eun-gridcard" data-toss="5" aria-label="Business Challenge">
-            <div className="eun-gridcard__clip">{pic(IMG.clipPink, "", "100px")}</div>
-            <div className="eun-gridcard__card">
-              <span className="eun-kicker">CHALLENGE B</span>
-              <div className="eun-gridcard__title">BUSINESS<br />CHALLENGE</div>
-              <p>A fast-paced challenge running next to the Ideathon: one real business case, against the clock.</p>
-              <ul className="eun-checks">
-                <li><Check /> 7 teams of 4</li>
-                <li><Check /> winner: 24,000 DA</li>
-              </ul>
+          <article className="eun-grid" data-toss="4" aria-label={`Challenge ${hard.no}: ${hard.name}`}>
+            <span className="eun-grid__tape" aria-hidden="true" />
+            <div className="eun-grid__top">
+              <span className="eun-grid__kicker">CHALLENGE {hard.no} · {hard.level.toUpperCase()}</span>
+              <span className="eun-grid__icon"><WifiOff /></span>
             </div>
+            <div className="eun-grid__title">{hard.name.toUpperCase()}</div>
+            <div className="eun-grid__hook">{hard.hook}</div>
+            <p>{hard.desc}</p>
+            <div className="eun-grid__prize"><small>DEVICE CHECK</small><b>{hard.gear.toUpperCase()}</b></div>
+            <span className="eun-ink eun-grid__ink">NO SIGNAL</span>
           </article>
 
-          <div className="eun-bib-wrap" data-toss="-3">
-            <article className="eun-bib" aria-label="The EUNOIA Run">
-              <span className="eun-bib__hole" style={{ left: 14, top: 14 }} />
-              <span className="eun-bib__hole" style={{ right: 14, top: 14 }} />
-              <div className="eun-bib__band"><span>EUNOIA RUN</span><span>10:00</span></div>
-              <div className="eun-bib__num">12<span>.</span>12</div>
-              <h3>THE EUNOIA RUN</h3>
-              <p>A morning run around campus, then a picnic on the grass. Open to everyone.</p>
-            </article>
-          </div>
+          <article className="eun-gridcard" data-toss="5" aria-label={`Challenge ${open.no}: ${open.name}`}>
+            <div className="eun-gridcard__clip">{pic(IMG.clipPink, "", "100px")}</div>
+            <div className="eun-gridcard__card">
+              <span className="eun-kicker">CHALLENGE {open.no} · {open.level.toUpperCase()}</span>
+              <div className="eun-gridcard__title">{open.name.toUpperCase()}</div>
+              <p><b>{open.hook}</b> {open.desc}</p>
+              <div className="eun-gridcard__prize"><small>YOUR TOOLS</small><b>{open.gear.toUpperCase()}</b></div>
+            </div>
+          </article>
 
           <article className="eun-album" data-toss="2" aria-label="The Cultural Village">
             <div className="eun-album__head">
               <div className="eun-album__title">THE CULTURAL VILLAGE</div>
-              <p>OPEN 09:00 → 18:00</p>
+              <p>OPENS AT 09:30</p>
             </div>
             <div className="eun-album__stamps">
               {VILLAGE.map((v, i) => (
@@ -242,6 +250,31 @@ function Programme() {
                 {pic(IMG.sntStampWhite, "Skill&Tell Scientific Club stamp", "160px")}
               </div>
             </div>
+          </article>
+
+          <div className="eun-bib-wrap" data-toss="-3">
+            <article className="eun-bib" aria-label="Runs, ping pong and picnic">
+              <span className="eun-bib__hole" style={{ left: 14, top: 14 }} />
+              <span className="eun-bib__hole" style={{ right: 14, top: 14 }} />
+              <div className="eun-bib__band"><span>ACTIVITIES</span><span>10:00 → 12:00</span></div>
+              <div className="eun-bib__num">1<span>·</span>3</div>
+              <h3>RUNS, PING PONG &amp; PICNIC</h3>
+              <p>A 1-lap or 3-lap run, ping pong and a picnic on the grass. Open to everyone, no registration needed.</p>
+            </article>
+          </div>
+
+          <article className="eun-cert" data-toss="3" aria-label="State-approved trainings">
+            <div className="eun-cert__in">
+              <span className="eun-cert__kicker">CERTIFICATE OF TRAINING</span>
+              <div className="eun-cert__title">STATE-APPROVED TRAININGS</div>
+              <div className="eun-cert__fr">Formations agréées par l’État</div>
+              <p>Training sessions running during the day, open to every attendee: participants, visitors and crew. Just show up.</p>
+              <div className="eun-cert__foot">
+                <span>OPEN TO EVERYONE</span>
+                <span>11:00 → 12:00</span>
+              </div>
+            </div>
+            <div className="eun-cert__seal">{pic(IMG.waxSeal, "", "110px")}</div>
           </article>
         </div>
       </div>
@@ -287,38 +320,6 @@ function Agenda() {
   );
 }
 
-/* ------------------------------------------------------------------ PRIZES */
-function Prizes() {
-  return (
-    <section className="eun-section eun-prizes eun-paper-navy eun-torn" id="prizes" aria-labelledby="prizes-title">
-      <div className="eun-wrap">
-        <div className="eun-prizes__head">
-          <Chapter n="04" kicker="prizes" id="prizes-title" center>WHAT’S AT STAKE</Chapter>
-          <div className="eun-pool">
-            <span className="eun-pool__num eun-outlined" data-count="96,000">96,000</span>
-            <span className="eun-pool__da"><b>DA</b><small>TOTAL PRIZE POOL</small></span>
-          </div>
-        </div>
-        <div className="eun-stubs" data-stubs>
-          {PRIZES.map((p) => (
-            <div key={p.rank + p.track} className="eun-prize" data-tone={p.tone} data-stub>
-              <div className="eun-prize__main">
-                <span className="eun-prize__track">{p.track.toUpperCase()}</span>
-                <div className="eun-prize__rank">{p.rank.toUpperCase()}</div>
-                <div className="eun-prize__amount">{p.amount}<small>DA</small></div>
-                <div className="eun-prize__each">{p.each}</div>
-              </div>
-              <div className="eun-prize__stub"><span>{p.stub}</span></div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <Spark color="#f6bbd6" size={34} style={{ position: "absolute", left: "8%", top: "18%", zIndex: 1 }} />
-      <Spark color="#49bdd3" size={44} style={{ position: "absolute", right: "10%", bottom: "14%", zIndex: 1 }} />
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------------ SEASON ONE */
 function Memories() {
   return (
@@ -326,7 +327,7 @@ function Memories() {
       <div className="eun-wrap">
         <div className="eun-mem__grid">
           <div>
-            <Chapter n="05" kicker="season one" id="mem-title">EUNOIA 1.0</Chapter>
+            <Chapter n="04" kicker="season one" id="mem-title">EUNOIA 1.0</Chapter>
             <p className="eun-lead" data-reveal>
               The first edition filled ENSIA with art, stories, games and pitches. Season two comes back bigger.
             </p>
@@ -359,13 +360,12 @@ function Crew() {
       <div className="eun-wrap">
         <div className="eun-crew__grid">
           <div>
-            <Chapter n="06" kicker="join the crew" id="crew-title">BE THE MAGIC BEHIND EUNOIA</Chapter>
+            <Chapter n="05" kicker="join the crew" id="crew-title">BE THE MAGIC BEHIND EUNOIA</Chapter>
             <p className="eun-lead" data-reveal>EUNOIA is made by around 80 organisers. Pick the team where you’d shine.</p>
             <div className="eun-tags" data-tags>
               {CREW_TEAMS.map((t) => <span key={t} className="eun-tag" data-tag>{t.toUpperCase()}</span>)}
             </div>
             <ul className="eun-perks">
-              <li>Official organiser T-shirt</li>
               <li>Lunch and coffee breaks</li>
               <li>Backstage access, new skills, new friends</li>
             </ul>
@@ -405,7 +405,7 @@ function Sponsors() {
     <section className="eun-section eun-spons" id="sponsors" aria-labelledby="spons-title">
       <div className="eun-wrap">
         <div className="eun-spons__head">
-          <Chapter n="07" kicker="sponsors & partners" id="spons-title" center>THEY MAKE IT HAPPEN</Chapter>
+          <Chapter n="06" kicker="sponsors & partners" id="spons-title" center>THEY MAKE IT HAPPEN</Chapter>
           <span className="eun-spons__thanks eun-hand" aria-hidden="true">thank you!</span>
         </div>
 
@@ -436,7 +436,7 @@ function Faq() {
       <div className="eun-wrap">
         <div className="eun-faq__grid">
           <div>
-            <Chapter n="08" kicker="questions" id="faq-title">ASK US ANYTHING</Chapter>
+            <Chapter n="07" kicker="questions" id="faq-title">ASK US ANYTHING</Chapter>
             <div className="eun-faq__note">
               <div className="eun-sticky eun-sticky--pin" data-c="cyan">
                 <span className="eun-kicker" style={{ color: "var(--navy)" }}>WRITE TO US</span>
@@ -468,9 +468,8 @@ function Footer() {
             <div>
               <h5>TAKE PART</h5>
               <ul>
-                <li><a href={`${BASE}/register?track=ideathon`}>The Ideathon</a></li>
-                <li><a href={`${BASE}/register?track=business`}>Business Challenge</a></li>
-                <li><a href={`${BASE}/register?track=run`}>The EUNOIA Run</a></li>
+                <li><a href={`${BASE}/register`}>Join the Ideathon</a></li>
+                <li><a href={`${BASE}/visit`}>Come as a visitor</a></li>
                 <li><a href={`${BASE}/organizer`}>Join the crew</a></li>
               </ul>
             </div>
@@ -525,7 +524,7 @@ function Footer() {
           <address className="eun-postcard__to" style={{ fontStyle: "normal" }}>
             <span>TO: YOU, OUR NEXT GUEST</span>
             <span>EUNOIA, 12 December 2026, from {EVENT.doors}</span>
-            <span>{EVENT.place}, {EVENT.city}</span>
+            <span>{EVENT.venue}, {EVENT.city}</span>
             <span><a href={`mailto:${EVENT.email}`}>{EVENT.email}</a></span>
             <span><a href="https://skillntell.com">{EVENT.site}</a></span>
           </address>
@@ -548,7 +547,6 @@ export default function Landing() {
         <About />
         <Programme />
         <Agenda />
-        <Prizes />
         <Memories />
         <Crew />
         <Sponsors />

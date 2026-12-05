@@ -880,3 +880,85 @@ textarea.eun-input { min-height: 130px; resize: vertical; border: 2px solid rgba
 }
 .eun-spons__thanks { top: -.4rem; }
 .eun-where b { font-size: 11cqw; }
+
+/* ================================================================== 2026-12-05: Ideathon (2 challenges), activities, trainings */
+.eun-grid { grid-column: 8 / span 5; align-self: center; }
+.eun-gridcard { grid-column: 1 / span 5; margin-top: 2.5rem; }
+.eun-album { grid-column: 6 / span 7; }
+.eun-bib-wrap { grid-column: 1 / span 5; align-self: center; }
+.eun-cert { grid-column: 6 / span 7; align-self: center; }
+
+/* Off the Grid: a dark blueprint card, signal crossed out */
+.eun-grid { position: relative; padding: 2.4rem 1.8rem 1.8rem; border-radius: 14px; color: #fff; rotate: -2deg;
+  background: radial-gradient(rgba(255, 255, 255, .13) 1.2px, transparent 1.5px) 0 0 / 18px 18px, linear-gradient(160deg, #24438a, var(--navy) 55%, #162d63);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .08), 0 30px 36px -24px rgba(20, 35, 90, .8); }
+.eun-grid__tape { position: absolute; top: -14px; left: 50%; width: 120px; height: 28px; translate: -50% 0; rotate: 3deg; background: rgba(159, 223, 235, .9); clip-path: polygon(3% 0, 97% 6%, 100% 50%, 96% 100%, 2% 94%, 0 50%); }
+.eun-grid__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.eun-grid__kicker { font-family: var(--bebas); letter-spacing: .2em; font-size: .92rem; color: var(--pink); }
+.eun-grid__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--navy); }
+.eun-grid__icon svg { width: 30px; height: 30px; }
+.eun-grid__title { font-family: var(--display); font-size: clamp(3rem, 4.6vw, 4.4rem); line-height: .86; margin: .8rem 0 .3rem; }
+.eun-grid__hook { font-family: var(--bebas); letter-spacing: .06em; font-size: 1.35rem; color: var(--cyan); }
+.eun-grid p { margin: .7rem 0 1.3rem; line-height: 1.6; font-size: 1rem; color: rgba(255, 255, 255, .88); }
+.eun-grid__prize, .eun-gridcard__prize { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .8rem 1rem .6rem; border: 2px dashed rgba(255, 255, 255, .4); border-radius: 10px; }
+.eun-grid__prize small, .eun-gridcard__prize small { font-family: var(--bebas); letter-spacing: .2em; font-size: .85rem; }
+.eun-grid__prize b, .eun-gridcard__prize b { font-family: var(--display); font-weight: 400; font-size: 2.2rem; line-height: 1; }
+.eun-grid__prize b { color: var(--pink); }
+.eun-grid__ink { position: absolute; right: 1.4rem; top: 4.6rem; font-size: 1.15rem; rotate: 12deg; color: var(--pink); mix-blend-mode: normal; opacity: .85; }
+.eun-gridcard__prize { border-color: rgba(30, 58, 120, .35); margin-top: .3rem; }
+.eun-gridcard__prize b { color: var(--berry); }
+.eun-gridcard p b { color: var(--berry); }
+
+/* state-approved trainings: a certificate with a wax seal */
+.eun-cert { position: relative; rotate: 1.5deg; }
+.eun-cert__in { position: relative; padding: clamp(1.8rem, 3vw, 2.6rem) clamp(1.4rem, 3vw, 2.6rem); background: var(--paper); border-radius: 4px; color: var(--navy); text-align: center;
+  box-shadow: inset 0 0 0 10px var(--paper), inset 0 0 0 12px rgba(30, 58, 120, .55), inset 0 0 0 16px var(--paper), inset 0 0 0 17px rgba(226, 104, 154, .6), 0 2px 2px rgba(0, 0, 0, .06), 0 30px 36px -26px rgba(20, 35, 90, .7); }
+.eun-cert__kicker { font-family: var(--bebas); letter-spacing: .34em; font-size: .85rem; color: var(--berry); }
+.eun-cert__title { font-family: var(--display); font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: .88; margin: .5rem 0 .3rem; }
+.eun-cert__fr { font-style: italic; font-weight: 600; font-size: 1.05rem; color: var(--muted); }
+.eun-cert p { max-width: 30rem; margin: .9rem auto 1.2rem; line-height: 1.6; color: var(--ink); }
+.eun-cert__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.eun-cert__foot span { font-family: var(--bebas); letter-spacing: .16em; font-size: .9rem; padding: 6px 12px 4px; border-radius: 999px; border: 1.5px solid var(--navy); }
+.eun-cert__foot span:first-child { background: var(--navy); color: #fff; }
+.eun-cert__seal { position: absolute; right: -14px; bottom: -22px; width: clamp(78px, 8vw, 104px); rotate: -12deg; }
+.eun-cert__seal img { width: 100%; height: auto; display: block; }
+
+/* prizes: two tickets */
+.eun-stubs--two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 880px; margin-left: auto; margin-right: auto; }
+.eun-prize__amount.is-word { font-size: clamp(2.4rem, 4vw, 3.4rem); padding: .3rem 0 .2rem; }
+
+/* hero: three calls to action */
+.eun-hero__ctas { gap: 16px 28px; }
+
+/* forms: hint under a field */
+.eun-field__hint { font-size: .82rem; color: var(--muted); }
+.eun-challenges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.eun-pick--hard.is-on { background: #162d63; }
+.eun-fallback { margin-top: 1.2rem; padding: 14px 16px; border-radius: 10px; background: rgba(246, 187, 214, .35); border: 2px dashed rgba(226, 104, 154, .6); }
+
+@media (max-width: 900px) {
+  .eun-grid, .eun-cert { grid-column: 1 / -1; }
+  .eun-grid { width: min(100%, 470px); justify-self: center; margin-top: 1rem; }
+  .eun-cert { width: min(100%, 560px); justify-self: center; }
+  .eun-stubs--two { grid-template-columns: 1fr; max-width: 440px; }
+  .eun-challenges { grid-template-columns: 1fr; }
+}
+.eun-grid__ink { top: 5.8rem; }
+
+/* 2026-12-05 (b): two explicit challenge cards, no prizes */
+.eun-challenges { grid-template-columns: repeat(2, 1fr); }
+.eun-challenges .eun-pick { min-height: 190px; }
+.eun-pick__gear { margin-top: auto; font-family: var(--bebas); letter-spacing: .12em; font-size: .9rem; color: var(--berry); }
+.eun-pick.is-on .eun-pick__gear { color: var(--pink); }
+.eun-pick__meta { margin-top: 0; padding-top: 8px; }
+.eun-grid__prize b, .eun-gridcard__prize b { font-size: 1.35rem; text-align: right; }
+@media (max-width: 900px) { .eun-challenges { grid-template-columns: 1fr; } }
+.eun-challenges .eun-pick { min-height: 200px; -webkit-mask: radial-gradient(circle 10px at 0 75%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 75%, #0000 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 10px at 0 75%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 75%, #0000 97%, #000) right / 51% 100% no-repeat; }
+.eun-challenges .eun-pick::after { top: 75%; }
+.eun-challenges .eun-pick__gear { padding-top: 18px; }
+@media (max-width: 900px) {
+  .eun-desk > * { grid-column: 1 / -1 !important; }
+  .eun-gridcard, .eun-grid, .eun-bib-wrap { width: min(100%, 470px); justify-self: center; }
+  .eun-album, .eun-cert { width: 100%; }
+  .eun-gridcard { margin-top: 3rem; }
+}

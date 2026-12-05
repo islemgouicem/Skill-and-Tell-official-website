@@ -81,10 +81,9 @@ export default function Shell({ children, tabs = "chapters", activeTab }) {
 
   const formTabs = [
     { ...HOME, href: `${BASE}#top`, id: "home" },
-    { href: `${BASE}/register?track=ideathon`, label: "Ideathon", short: "Idea", n: "A", color: "pink", id: "ideathon" },
-    { href: `${BASE}/register?track=business`, label: "Business", short: "Biz", n: "B", color: "cyan", id: "business" },
-    { href: `${BASE}/register?track=run`, label: "The Run", short: "Run", n: "C", color: "sky", id: "run" },
-    { href: `${BASE}/organizer`, label: "Crew", short: "Crew", n: "D", color: "rose", id: "crew" },
+    { href: `${BASE}/register`, label: "Ideathon", short: "Idea", n: "A", color: "pink", id: "ideathon" },
+    { href: `${BASE}/visit`, label: "Visit", short: "Visit", n: "B", color: "cyan", id: "visit" },
+    { href: `${BASE}/organizer`, label: "Crew", short: "Crew", n: "C", color: "rose", id: "crew" },
   ];
 
   const label = (t) => (

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { IMG } from "../assets";
-import { EVENT, SIZES, YEARS } from "../content";
+import { EVENT, STUDENT_ID, YEARS } from "../content";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion/gsap";
 import { Wordmark } from "../bits";
 import { bakeTilts } from "../tilt";
@@ -13,14 +13,14 @@ export const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 export const PHONE = /^\+?[0-9\s().-]{9,20}$/;
 
 /** Labelled input written on the sheet like a paper form. */
-export function Field({ label, required, error, full, children }) {
+export function Field({ label, required, error, hint, full, children }) {
   return (
     <label className={`eun-field${full ? " eun-field--full" : ""}${error ? " has-error" : ""}`}>
       <span>
         {label.toUpperCase()} {required && <em>*</em>}
       </span>
       {children}
-      {error && <span className="eun-field__err">{error}</span>}
+      {error ? <span className="eun-field__err">{error}</span> : hint && <span className="eun-field__hint">{hint}</span>}
     </label>
   );
 }
@@ -70,15 +70,17 @@ export function Checkbox({ checked, onChange, children }) {
 }
 
 /* ---------------------------------------------------------- one person's details */
-export const emptyPerson = () => ({ fullName: "", email: "", phone: "", school: "", year: "", tshirt: "" });
+export const emptyPerson = () => ({ fullName: "", email: "", phone: "", school: "", year: "", studentId: "" });
+
+const cleanId = (v) => String(v ?? "").replace(/\s+/g, "");
 
 export function checkPerson(p, prefix, e) {
   if (p.fullName.trim().length < 3) e[`${prefix}fullName`] = "full name please";
   if (!EMAIL.test(p.email.trim())) e[`${prefix}email`] = "this email looks off";
   if (!PHONE.test(p.phone.trim())) e[`${prefix}phone`] = "a reachable phone number";
-  if (p.school.trim().length < 2) e[`${prefix}school`] = "where do they study?";
+  if (p.school.trim().length < 2) e[`${prefix}school`] = "where do you study?";
   if (!p.year) e[`${prefix}year`] = "pick a year";
-  if (!p.tshirt) e[`${prefix}tshirt`] = "pick a size";
+  if (!STUDENT_ID.test(cleanId(p.studentId))) e[`${prefix}studentId`] = "12 digits: your year + 8 digits, e.g. 202312345678";
 }
 
 export const personPayload = (p) => ({
@@ -87,10 +89,10 @@ export const personPayload = (p) => ({
   phone: p.phone.trim(),
   school: p.school.trim(),
   year_of_study: p.year,
-  tshirt_size: p.tshirt,
+  student_id: cleanId(p.studentId),
 });
 
-/** The same six fields for the leader and every teammate. */
+/** The same fields for every form: identity, school and student ID. */
 export function PersonFields({ value, onChange, errors = {}, prefix = "", namePlaceholder = "e.g. Amina Benali", autofill = false }) {
   const set = (k) => (v) => onChange({ ...value, [k]: v?.target ? v.target.value : v });
   const err = (k) => errors[`${prefix}${k}`];
@@ -106,6 +108,9 @@ export function PersonFields({ value, onChange, errors = {}, prefix = "", namePl
       <Field label="Phone" required error={err("phone")}>
         <input className="eun-input" type="tel" value={value.phone} onChange={set("phone")} placeholder="0555 00 00 00" autoComplete={ac("tel")} maxLength={24} />
       </Field>
+      <Field label="Student ID" required error={err("studentId")} hint={err("studentId") ? null : "Your year + 8 digits"}>
+        <input className="eun-input" inputMode="numeric" value={value.studentId} onChange={set("studentId")} placeholder="202312345678" autoComplete="off" maxLength={16} />
+      </Field>
       <Field label="School / university" required error={err("school")}>
         <input className="eun-input" value={value.school} onChange={set("school")} placeholder="e.g. ENSIA" autoComplete={ac("organization")} maxLength={120} />
       </Field>
@@ -115,11 +120,6 @@ export function PersonFields({ value, onChange, errors = {}, prefix = "", namePl
           {YEARS.map((y) => <option key={y}>{y}</option>)}
         </select>
       </Field>
-      <div className={`eun-field${err("tshirt") ? " has-error" : ""}`}>
-        <span>T-SHIRT SIZE <em>*</em></span>
-        <Chips options={SIZES} value={value.tshirt} onChange={set("tshirt")} label="T-shirt size" />
-        {err("tshirt") && <span className="eun-field__err">{err("tshirt")}</span>}
-      </div>
     </div>
   );
 }

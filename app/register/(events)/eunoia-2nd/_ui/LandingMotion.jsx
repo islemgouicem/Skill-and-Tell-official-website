@@ -129,17 +129,7 @@ export default function LandingMotion() {
       gsap.from(row, { y: 24, opacity: 0, duration: 0.6, ease: "power3.out", scrollTrigger: { trigger: row, start: "top 88%" } });
     });
 
-    /* prizes: tickets fan out of a stack */
-    gsap.from("[data-stub]", {
-      x: (i) => (1 - i) * 280,
-      y: 120,
-      rotation: (i) => (i - 1) * 16,
-      opacity: 0,
-      duration: 1.1,
-      stagger: 0.1,
-      ease: "back.out(1.4)",
-      scrollTrigger: { trigger: "[data-stubs]", start: "top 82%" },
-    });
+
 
     gsap.from("[data-label]", { x: -30, opacity: 0, duration: 0.5, stagger: 0.06, ease: "back.out(2)", scrollTrigger: { trigger: ".eun-labels", start: "top 90%" } });
     gsap.from("[data-tag]", { y: 24, opacity: 0, scale: 0.7, duration: 0.5, stagger: 0.05, ease: "back.out(2)", scrollTrigger: { trigger: "[data-tags]", start: "top 88%" } });
@@ -159,7 +149,6 @@ export default function LandingMotion() {
         });
       lift("[data-note]", -10, 1.04);
       lift("[data-stamp-item]", -8, 1.06);
-      lift("[data-stub]", -12, 1.02);
       lift("[data-card]", -3, 1.01);
     });
 

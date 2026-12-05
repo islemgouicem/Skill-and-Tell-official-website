@@ -59,7 +59,7 @@ export default function CrewLetter() {
       </div>
       <div className="eun-env__letter eun-lined" data-letter>
         <h4>DEAR FUTURE ORGANISER,</h4>
-        <p>We saved you a T-shirt, a walkie-talkie and the best view of the day.</p>
+        <p>We saved you a walkie-talkie, a backstage pass and the best view of the day.</p>
         <p>All we need is your energy and a few hours of your time.</p>
         <p className="eun-env__sign">The EUNOIA crew ♡</p>
       </div>

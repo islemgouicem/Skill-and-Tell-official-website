@@ -74,7 +74,6 @@ export default function OrganizerForm() {
           <div className="eun-pass__kicker">WHAT YOU GET</div>
           <div className="eun-pass__title">THE CREW PACK</div>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8, fontWeight: 600 }}>
-            <li>✦ Official organiser T-shirt</li>
             <li>✦ Lunch and coffee breaks</li>
             <li>✦ Backstage access all day</li>
             <li>✦ New skills, new friends</li>

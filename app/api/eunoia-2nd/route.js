@@ -2,8 +2,9 @@ import { supabase } from "@/lib/services/supabase";
 import { randomBytes } from "node:crypto";
 
 /**
- * EUNOIA 2nd edition: one endpoint for both forms.
- *   kind = "participant" → public.eunoia2_registrations
+ * EUNOIA 2nd edition: one endpoint for the three forms.
+ *   kind = "participant" → public.eunoia2_registrations (Ideathon team: leader + 3 members, one challenge)
+ *   kind = "visitor"     → public.eunoia2_visitors
  *   kind = "organizer"   → public.eunoia2_organizers
  *
  * Uses the site's shared Supabase connection (lib/services/supabase.js, the
@@ -14,27 +15,33 @@ import { randomBytes } from "node:crypto";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_BODY = 24_000;
+const MAX_BODY = 16_000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const PHONE = /^\+?[0-9\s().-]{9,20}$/;
-const TRACKS = { ideathon: true, business: true, run: false }; // value = team track
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+const STUDENT_ID = /^20(1[5-9]|2[0-9])[0-9]{8}$/; // entry year + 8 digits
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
+const CHALLENGES = ["off_the_grid", "open_canvas"];
+const INTERESTS = ["village", "activities", "trainings", "pitches"];
 const TEAMS = ["Logistics", "Hospitality", "Cultural Village", "Media & Design", "Relex & Sponsoring", "Registration desk", "Challenges & Jury", "Run & Picnic"];
 const AVAIL = ["prep", "setup", "day"];
 
 const MESSAGES = {
   invalid_payload: "Some details are not valid. Please review the form.",
-  duplicate_email: "This email is already registered for this track.",
+  invalid_student_id: "Your student ID should be 12 digits: your year followed by 8 digits (e.g. 202312345678).",
+  duplicate_email: "This email is already registered.",
   duplicate_team: "A team with this name is already registered.",
-  duplicate_organizer: "You have already applied to the crew with this email.",
+  duplicate_student_id: "This student ID is already registered.",
+  duplicate_organizer: "You have already applied to the crew with this email or student ID.",
   server_error: "We could not save your form right now. Please try again in a moment.",
   too_fast: "That was very fast! Please check your details and send the form again.",
 };
 
 const text = (v, max) => String(v ?? "").trim().slice(0, max);
 const fail = (code, status = 400) => Response.json({ ok: false, code, message: MESSAGES[code] ?? MESSAGES.server_error }, { status });
+const reference = (prefix) => `${prefix}-${randomBytes(3).toString("hex").toUpperCase()}`;
+const pickList = (v, allowed) => (Array.isArray(v) ? [...new Set(v.filter((x) => allowed.includes(x)))] : []);
 
+/** Identity fields, the same for every person in every form. */
 function person(body) {
   if (!body || typeof body !== "object") return null;
   const p = {
@@ -43,14 +50,29 @@ function person(body) {
     phone: text(body.phone, 24),
     school: text(body.school, 120),
     year_of_study: text(body.year_of_study, 20),
-    tshirt_size: text(body.tshirt_size, 4),
+    student_id: text(body.student_id, 20).replace(/\s+/g, ""),
   };
   if (p.full_name.length < 3 || !EMAIL.test(p.email) || !PHONE.test(p.phone) || p.school.length < 2) return null;
-  if (!YEARS.includes(p.year_of_study) || !SIZES.includes(p.tshirt_size)) return null;
+  if (!YEARS.includes(p.year_of_study)) return null;
   return p;
 }
 
-const reference = (prefix) => `${prefix}-${randomBytes(3).toString("hex").toUpperCase()}`;
+/** Turns a unique-index violation into the right message. */
+function duplicate(error, fallback) {
+  if (error?.code !== "23505") return null;
+  if (/student/i.test(error.message)) return fail(fallback === "duplicate_organizer" ? fallback : "duplicate_student_id", 409);
+  if (/team/i.test(error.message)) return fail("duplicate_team", 409);
+  return fail(fallback, 409);
+}
+
+async function insert(table, row, dupCode, logName) {
+  const { error } = await supabase.from(table).insert(row);
+  if (!error) return Response.json({ ok: true, reference: row.reference });
+  const dup = duplicate(error, dupCode);
+  if (dup) return dup;
+  console.error(`[eunoia-2nd] ${logName} insert failed`, error.code, error.message);
+  return fail("server_error", 500);
+}
 
 export async function POST(request) {
   if (!(request.headers.get("content-type") ?? "").includes("application/json")) return fail("invalid_payload", 415);
@@ -63,71 +85,81 @@ export async function POST(request) {
   } catch {
     return fail("invalid_payload");
   }
+  if (!body || typeof body !== "object") return fail("invalid_payload");
 
   // anti-spam without hidden fields: bots post instantly, people need at least a few seconds
   // to fill the form (autofill included). A real error is returned, never a fake success.
   if (typeof body.elapsed_ms !== "number" || body.elapsed_ms < 3000) return fail("too_fast", 429);
   if (body.privacy_consent !== true) return fail("invalid_payload");
 
+  const kind = body.kind;
+  if (!["participant", "visitor", "organizer"].includes(kind)) return fail("invalid_payload");
+
   const p = person(body);
   if (!p) return fail("invalid_payload");
+  if (!STUDENT_ID.test(p.student_id)) return fail("invalid_student_id");
 
-  if (body.kind === "participant") {
-    const track = text(body.track, 20);
-    if (!(track in TRACKS)) return fail("invalid_payload");
-    const isTeam = TRACKS[track];
-    let members = [];
-    let teamName = null;
+  if (kind === "participant") {
+    const challenge = text(body.challenge, 20);
     const motivation = text(body.motivation, 1200);
-    if (isTeam) {
-      teamName = text(body.team_name, 60);
-      if (teamName.length < 2 || motivation.length < 30) return fail("invalid_payload");
-      if (!Array.isArray(body.members) || body.members.length !== 3) return fail("invalid_payload");
-      members = body.members.map(person);
-      if (members.some((m) => !m)) return fail("invalid_payload");
-      const emails = [p.email, ...members.map((m) => m.email)];
-      if (new Set(emails).size !== emails.length) return fail("invalid_payload");
-    }
-    const ref = reference(track === "run" ? "RUN" : track === "ideathon" ? "IDEA" : "BIZ");
-    const { error } = await supabase.from("eunoia2_registrations").insert({
-      reference: ref,
-      track,
-      team_name: teamName,
-      members,
-      ...p,
-      motivation: motivation || null,
-      discovery: text(body.discovery, 40) || null,
-    });
-    if (error) {
-      if (error.code === "23505") return fail(/team/i.test(error.message) ? "duplicate_team" : "duplicate_email", 409);
-      console.error("[eunoia-2nd] registration insert failed", error.code, error.message);
-      return fail("server_error", 500);
-    }
-    return Response.json({ ok: true, reference: ref });
+    const teamName = text(body.team_name, 60);
+    if (!CHALLENGES.includes(challenge) || motivation.length < 30 || teamName.length < 2) return fail("invalid_payload");
+    if (!Array.isArray(body.members) || body.members.length !== 3) return fail("invalid_payload");
+    const members = body.members.map(person);
+    if (members.some((m) => !m)) return fail("invalid_payload");
+    if (members.some((m) => !STUDENT_ID.test(m.student_id))) return fail("invalid_student_id");
+    const emails = [p.email, ...members.map((m) => m.email)];
+    const ids = [p.student_id, ...members.map((m) => m.student_id)];
+    if (new Set(emails).size !== 4 || new Set(ids).size !== 4) return fail("invalid_payload");
+    return insert(
+      "eunoia2_registrations",
+      {
+        reference: reference("IDEA"),
+        track: "ideathon",
+        team_name: teamName,
+        members,
+        challenge,
+        ...p,
+        motivation,
+        discovery: text(body.discovery, 40) || null,
+        visitor_fallback: body.visitor_fallback === true,
+      },
+      "duplicate_email",
+      "participant",
+    );
   }
 
-  if (body.kind === "organizer") {
-    const teams = Array.isArray(body.teams) ? body.teams.filter((t) => TEAMS.includes(t)) : [];
-    const availability = Array.isArray(body.availability) ? body.availability.filter((a) => AVAIL.includes(a)) : [];
-    const motivation = text(body.motivation, 1200);
-    if (teams.length < 1 || teams.length > 3 || !availability.length || motivation.length < 30) return fail("invalid_payload");
-    const ref = reference("CREW");
-    const { error } = await supabase.from("eunoia2_organizers").insert({
-      reference: ref,
+  if (kind === "visitor") {
+    return insert(
+      "eunoia2_visitors",
+      {
+        reference: reference("VIS"),
+        ...p,
+        interests: pickList(body.interests, INTERESTS),
+        discovery: text(body.discovery, 40) || null,
+      },
+      "duplicate_email",
+      "visitor",
+    );
+  }
+
+  // organizer
+  const teams = pickList(body.teams, TEAMS);
+  const availability = pickList(body.availability, AVAIL);
+  const motivation = text(body.motivation, 1200);
+  if (teams.length < 1 || teams.length > 3 || !availability.length || motivation.length < 30) return fail("invalid_payload");
+  return insert(
+    "eunoia2_organizers",
+    {
+      reference: reference("CREW"),
       ...p,
       teams,
       availability,
       experience: text(body.experience, 1200) || null,
       motivation,
       briefing: body.briefing === true,
-    });
-    if (error) {
-      if (error.code === "23505") return fail("duplicate_organizer", 409);
-      console.error("[eunoia-2nd] organizer insert failed", error.code, error.message);
-      return fail("server_error", 500);
-    }
-    return Response.json({ ok: true, reference: ref });
-  }
-
-  return fail("invalid_payload");
+    },
+    "duplicate_organizer",
+    "organizer",
+  );
 }

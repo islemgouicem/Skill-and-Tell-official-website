@@ -11,9 +11,10 @@ export const EVENT = {
   edition: "2nd edition",
   date: "12 December 2026",
   dateShort: "12.12.2026",
-  dateISO: "2026-12-12T08:30:00+01:00",
-  doors: "08:30",
+  dateISO: "2026-12-12T09:00:00+01:00",
+  doors: "09:00",
   place: "ENSIA",
+  venue: "ENSIA & the Pôle",
   city: "Sidi Abdellah, Algiers",
   email: "skill.and.tell@ensia.edu.dz",
   site: "skillntell.com",
@@ -22,6 +23,7 @@ export const EVENT = {
   phone: "+213 799 83 89 54",
   phoneHref: "tel:+213799838954",
   tagline: "Between technology & human nature",
+  theme: "Human connections, and what makes us human in an AI-driven world",
 };
 
 /* The navbar is a set of notebook index tabs: one per chapter of the page. */
@@ -29,11 +31,10 @@ export const CHAPTERS = [
   { id: "about", n: "01", label: "About", short: "About", color: "pink" },
   { id: "programme", n: "02", label: "Programme", short: "Events", color: "cyan" },
   { id: "agenda", n: "03", label: "Agenda", short: "Agenda", color: "cream" },
-  { id: "prizes", n: "04", label: "Prizes", short: "Prizes", color: "navy" },
-  { id: "memories", n: "05", label: "Season 1", short: "S.1", color: "peri" },
-  { id: "crew", n: "06", label: "Crew", short: "Crew", color: "rose" },
-  { id: "sponsors", n: "07", label: "Sponsors", short: "Spons.", color: "cream" },
-  { id: "faq", n: "08", label: "FAQ", short: "FAQ", color: "sky" },
+  { id: "memories", n: "04", label: "Season 1", short: "S.1", color: "peri" },
+  { id: "crew", n: "05", label: "Crew", short: "Crew", color: "rose" },
+  { id: "sponsors", n: "06", label: "Sponsors", short: "Spons.", color: "cream" },
+  { id: "faq", n: "07", label: "FAQ", short: "FAQ", color: "sky" },
 ];
 
 export const STATS = [
@@ -54,20 +55,48 @@ export const VILLAGE = [
   { icon: "💭", name: "The Human Question", line: "what would we keep?" },
 ];
 
+/* From the official agenda (EUNOIA · EVENT AGENDA, Dec. 2026). Setup (07:00 to 09:00) is crew-only. */
 export const AGENDA = [
-  { time: "08:30", end: "09:00", title: "Opening ceremony", desc: "Welcome and the story behind EUNOIA.", tag: "everyone" },
-  { time: "09:00", end: "18:00", title: "Cultural Village", desc: "Seven corners open all day.", tag: "everyone" },
-  { time: "10:00", end: "11:30", title: "EUNOIA Run + picnic", desc: "A run around campus, then a picnic.", tag: "runners" },
-  { time: "12:00", end: "14:00", title: "Lunch break", desc: "Eat, meet the teams, visit the village.", tag: "everyone" },
-  { time: "14:00", end: "17:00", title: "Ideathon & Business Challenge", desc: "Three hours, no internet.", tag: "teams", highlight: true },
-  { time: "17:00", end: "18:30", title: "Pitches & jury", desc: "Teams present to the jury.", tag: "teams" },
-  { time: "18:30", end: "19:30", title: "Closing & live music", desc: "Winners announced, then music.", tag: "everyone" },
+  { time: "09:00", end: "09:30", title: "Opening ceremony", desc: "The official opening and the theme of the day.", tag: "everyone" },
+  { time: "09:30", end: "10:00", title: "The Cultural Village opens", desc: "Stands and exhibitions open, visitors welcome.", tag: "everyone" },
+  { time: "10:00", end: "10:40", title: "Picnic", desc: "Outdoor picnic and refreshments.", tag: "everyone" },
+  { time: "11:00", end: "12:00", title: "Activities & trainings", desc: "1-lap and 3-lap runs, ping pong and state-approved trainings.", tag: "everyone" },
+  { time: "12:00", end: "13:00", title: "Lunch break", desc: "Lunch, and time to meet people.", tag: "everyone" },
+  { time: "13:00", end: "16:00", title: "Ideathon working session", desc: "Teams build their ideas. Submission at 15:45.", tag: "participants", highlight: true },
+  { time: "16:10", end: "17:30", title: "Project pitching", desc: "Teams pitch their projects to the jury.", tag: "participants" },
+  { time: "16:30", end: "17:40", title: "Coffee break", desc: "Coffee, snacks and networking.", tag: "everyone" },
+  { time: "17:40", end: "18:30", title: "Closing ceremony", desc: "Closing words and thank-yous.", tag: "everyone" },
+  { time: "18:30", end: "19:00", title: "Golden hour", desc: "Last gathering and photos before we say goodbye.", tag: "everyone" },
 ];
 
-export const PRIZES = [
-  { track: "Ideathon", rank: "1st place", amount: "40,000", each: "10,000 DA each", extra: "+ an incubation opportunity for the project", stub: "GOLD", tone: "cream" },
-  { track: "Ideathon", rank: "2nd place", amount: "32,000", each: "8,000 DA each", extra: "for the runner-up team", stub: "SILVER", tone: "pink" },
-  { track: "Business Challenge", rank: "Winner", amount: "24,000", each: "6,000 DA each", extra: "for the winning team", stub: "CHAMP", tone: "sky" },
+/* One Ideathon, one theme, two challenges. Teams of 4 register together and pick one challenge. */
+export const IDEATHON = {
+  question: "How do we bring people back to the arts, and get them to put the phone down?",
+  hours: "13:00 → 15:45",
+  pitch: "16:10",
+};
+
+export const CHALLENGES = [
+  {
+    id: "off_the_grid",
+    no: "01",
+    name: "Off the Grid",
+    level: "Extra hard",
+    hook: "Unplug everything. Yes, that too.",
+    desc: "Same theme, hard mode: no computers, no phones, no internet. Just your team, paper, and the oldest computer on earth, the human brain.",
+    gear: "Phones & laptops stay at the door",
+    short: "No computers, no phones, no internet. Paper and brains only.",
+  },
+  {
+    id: "open_canvas",
+    no: "02",
+    name: "Open Canvas",
+    level: "Open mode",
+    hook: "Bring your whole toolbox.",
+    desc: "Same theme, your usual tools: laptop, internet, everything. Design a project that gets people off their screens and into the arts.",
+    gear: "Laptops & internet welcome",
+    short: "Same theme with your usual tools: laptop and internet allowed.",
+  },
 ];
 
 export const SCHOOLS = ["ENSIA", "ESI Alger", "ESI SBA", "USTHB Bab Ezzouar", "ENP"];
@@ -84,50 +113,28 @@ export const CREW_TEAMS = [
 ];
 
 export const FAQ = [
-  { q: "When and where is EUNOIA?", a: "Saturday 12 December 2026, at ENSIA, Sidi Abdellah, Algiers. Doors open at 08:30 and the day ends with live music at 19:30." },
-  { q: "Who can take part?", a: "Students who want to create, compete or simply explore. Challenges are played in teams, while the Cultural Village is open to every attendee." },
-  { q: "How do the teams work?", a: "Both challenges are played in teams of 4: 10 teams for the Ideathon and 7 for the Business Challenge. The captain registers the whole team in one form." },
-  { q: "Do I need a laptop for the Ideathon?", a: "No! Inspired by Dr. Stone, the Ideathon is fully offline: no internet, just your team, a messy textbook and your brains." },
-  { q: "Can I do the Run and a challenge?", a: "Yes. The EUNOIA Run is in the morning (10:00 to 11:30) and the challenges start at 14:00, so you can do both." },
+  { q: "When and where is EUNOIA?", a: "Saturday 12 December 2026, at ENSIA and the Pôle, Sidi Abdellah. The opening is at 09:00 and the day ends around 19:00." },
+  { q: "How do the teams work?", a: "The Ideathon is played in teams of 4. The team leader registers the whole team in one form, with each member’s details and student ID, and picks the team’s challenge." },
+  { q: "What is the difference between the two challenges?", a: "Same theme, two modes, and your team picks one when you register. Off the Grid is the hard one: no computers, no phones, no internet, only paper and your brain. Open Canvas is played with your usual tools, laptop and internet included." },
+  { q: "What if our team is not selected?", a: "Places are limited. Tick the visitor box in the form and, if your team is not selected, its members will be registered as visitors automatically." },
+  { q: "Can I just come and visit?", a: "Yes! Register as a visitor to explore the Cultural Village stands, join the activities and attend the state-approved trainings." },
+  { q: "Do I need to register for the runs, ping pong or trainings?", a: "No. The runs, ping pong, the picnic and the state-approved trainings are open to everyone at the event." },
+  { q: "Why do you need my student ID?", a: "We use it to check everyone in at the entrance. It is your year followed by 8 digits, for example 202312345678." },
   { q: "How can my company support EUNOIA?", a: "We would love that. Write to skill.and.tell@ensia.edu.dz and ask for the sponsoring document, we’ll build a package together." },
 ];
 
-/* Registration tracks. `team` decides whether the form asks for teammates. */
-export const TRACKS = {
-  ideathon: {
-    id: "ideathon",
-    title: "The Ideathon",
-    short: "Ideathon",
-    badge: "main event",
-    meta: "Teams of 4 · offline · 14:00 → 18:30",
-    team: true,
-    seats: "10 teams",
-    why: "Why does your team want to join the Ideathon?",
-  },
-  business: {
-    id: "business",
-    title: "Business Challenge",
-    short: "Business",
-    badge: "challenge",
-    meta: "Teams of 4 · fast-paced · 14:00 → 18:30",
-    team: true,
-    seats: "7 teams",
-    why: "Why does your team want to join the Business Challenge?",
-  },
-  run: {
-    id: "run",
-    title: "The EUNOIA Run",
-    short: "Run",
-    badge: "for everyone",
-    meta: "Solo · morning run + picnic · 10:00",
-    team: false,
-    seats: "open",
-    why: "Anything we should know before the run?",
-  },
-};
+/* What visitors can tick in their form (stored as ids). */
+export const VISITOR_INTERESTS = [
+  { id: "village", label: "Cultural Village stands" },
+  { id: "activities", label: "Runs, ping pong & picnic" },
+  { id: "trainings", label: "State-approved trainings" },
+  { id: "pitches", label: "Watching the Ideathon pitches" },
+];
+
+/* Student ID: entry year (20YY) followed by 8 digits, e.g. 202312345678. */
+export const STUDENT_ID = /^20(1[5-9]|2[0-9])[0-9]{8}$/;
 
 export const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
-export const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 export const DISCOVERY = ["Instagram", "LinkedIn", "A friend", "My club", "At school", "Other"];
 
 /*
