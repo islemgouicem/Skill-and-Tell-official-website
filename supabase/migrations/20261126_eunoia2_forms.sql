@@ -198,3 +198,72 @@ create unique index if not exists eunoia2_registrations_team_name_key on public.
 comment on column public.eunoia2_registrations.members is 'Members 2 to 4: [{full_name, email, phone, school, year_of_study, student_id}]. The team leader is stored in the row columns.';
 comment on column public.eunoia2_registrations.visitor_fallback is 'true = if the team is not selected for the Ideathon, register its members as visitors.';
 alter table public.eunoia2_organizers alter column tshirt_size drop not null;
+
+-- =====================================================================
+-- 2026-12-06 · security hardening (anon key is public, so the DB enforces everything)
+-- =====================================================================
+
+-- 1. anon may only fill the form columns (never id, created_at, status, tshirt_size)
+revoke insert on public.eunoia2_registrations, public.eunoia2_visitors, public.eunoia2_organizers from anon;
+grant insert (reference, track, team_name, members, challenge, full_name, email, phone, school, year_of_study,
+              student_id, motivation, discovery, visitor_fallback) on public.eunoia2_registrations to anon;
+grant insert (reference, full_name, email, phone, school, year_of_study, student_id, interests, discovery)
+  on public.eunoia2_visitors to anon;
+grant insert (reference, full_name, email, phone, school, year_of_study, student_id, teams, availability,
+              experience, motivation, briefing) on public.eunoia2_organizers to anon;
+
+-- 2. reference format (new rows only; old test rows are left alone)
+alter table public.eunoia2_registrations add constraint eunoia2_reg_ref_fmt_ck check (reference ~ '^IDEA-[0-9A-F]{6}$') not valid;
+alter table public.eunoia2_visitors      add constraint eunoia2_vis_ref_fmt_ck check (reference ~ '^VIS-[0-9A-F]{6}$') not valid;
+alter table public.eunoia2_organizers    add constraint eunoia2_org_ref_fmt_ck check (reference ~ '^CREW-[0-9A-F]{6}$') not valid;
+
+-- 3. every team member is checked like the leader
+alter table public.eunoia2_registrations add constraint eunoia2_members_values_ck check (
+  pg_column_size(members) < 4000 and not jsonb_path_exists(members,
+  '$[*] ? (!(@.full_name like_regex "^.{3,100}$" && @.email like_regex "^[^@ ]+@[^@ ]+[.][^@ ]+$"
+          && @.phone like_regex "^[+]?[0-9 ().-]{9,20}$" && @.school like_regex "^.{2,120}$"
+          && @.year_of_study like_regex "^(1st year|2nd year|3rd year|4th year|5th year|Master / PhD|Other)$"
+          && @.student_id like_regex "^20(1[5-9]|2[0-9])[0-9]{8}$"))'));
+
+-- 4. flood guard + no person in two teams (leader or member)
+create or replace function public.eunoia2_before_insert()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  recent int;
+  ids text[];
+  emails text[];
+begin
+  execute format('select count(*) from public.%I where created_at > now() - interval ''1 minute''', TG_TABLE_NAME) into recent;
+  if recent >= 40 then
+    raise exception 'eunoia2_rate_limited' using errcode = 'P0001';
+  end if;
+  if TG_TABLE_NAME = 'eunoia2_registrations' then
+    ids    := array[new.student_id]   || array(select m->>'student_id'    from jsonb_array_elements(new.members) m);
+    emails := array[lower(new.email)] || array(select lower(m->>'email') from jsonb_array_elements(new.members) m);
+    if (select count(distinct x) from unnest(ids) x) <> cardinality(ids) then
+      raise exception 'duplicate key: eunoia2 student_id repeated inside the team' using errcode = '23505';
+    end if;
+    if (select count(distinct x) from unnest(emails) x) <> cardinality(emails) then
+      raise exception 'duplicate key: eunoia2 email repeated inside the team' using errcode = '23505';
+    end if;
+    if exists (select 1 from public.eunoia2_registrations r
+               where r.student_id = any(ids)
+                  or exists (select 1 from jsonb_array_elements(r.members) m where m->>'student_id' = any(ids))) then
+      raise exception 'duplicate key: eunoia2 student_id already in a team' using errcode = '23505';
+    end if;
+    if exists (select 1 from public.eunoia2_registrations r
+               where lower(r.email) = any(emails)
+                  or exists (select 1 from jsonb_array_elements(r.members) m where lower(m->>'email') = any(emails))) then
+      raise exception 'duplicate key: eunoia2 email already in a team' using errcode = '23505';
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.eunoia2_before_insert() from public, anon, authenticated;
+
+drop trigger if exists eunoia2_before_insert on public.eunoia2_registrations;
+drop trigger if exists eunoia2_before_insert on public.eunoia2_visitors;
+drop trigger if exists eunoia2_before_insert on public.eunoia2_organizers;
+create trigger eunoia2_before_insert before insert on public.eunoia2_registrations for each row execute function public.eunoia2_before_insert();
+create trigger eunoia2_before_insert before insert on public.eunoia2_visitors      for each row execute function public.eunoia2_before_insert();
+create trigger eunoia2_before_insert before insert on public.eunoia2_organizers    for each row execute function public.eunoia2_before_insert();

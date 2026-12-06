@@ -34,6 +34,8 @@ const MESSAGES = {
   duplicate_organizer: "You have already applied to the crew with this email or student ID.",
   server_error: "We could not save your form right now. Please try again in a moment.",
   too_fast: "That was very fast! Please check your details and send the form again.",
+  rate_limited: "Lots of people are registering right now. Please try again in a minute.",
+  duplicate_in_team: "Each member needs their own email and student ID.",
 };
 
 const text = (v, max) => String(v ?? "").trim().slice(0, max);
@@ -57,25 +59,49 @@ function person(body) {
   return p;
 }
 
-/** Turns a unique-index violation into the right message. */
-function duplicate(error, fallback) {
+/** Turns a database refusal into the right friendly message (null = unknown case). */
+function known(error, fallback) {
+  if (error?.code === "P0001" && /rate_limited/.test(error.message ?? "")) return fail("rate_limited", 429);
   if (error?.code !== "23505") return null;
-  if (/student/i.test(error.message)) return fail(fallback === "duplicate_organizer" ? fallback : "duplicate_student_id", 409);
-  if (/team/i.test(error.message)) return fail("duplicate_team", 409);
+  const m = error.message ?? "";
+  if (/inside the team/i.test(m)) return fail("duplicate_in_team", 409);
+  if (fallback === "duplicate_organizer") return fail(fallback, 409);
+  if (/student/i.test(m)) return fail("duplicate_student_id", 409);
+  if (/email/i.test(m)) return fail("duplicate_email", 409);
+  if (/team/i.test(m)) return fail("duplicate_team", 409);
   return fail(fallback, 409);
 }
 
-async function insert(table, row, dupCode, logName) {
-  const { error } = await supabase.from(table).insert(row);
-  if (!error) return Response.json({ ok: true, reference: row.reference });
-  const dup = duplicate(error, dupCode);
-  if (dup) return dup;
-  console.error(`[eunoia-2nd] ${logName} insert failed`, error.code, error.message);
+/* Best-effort per-IP limit (per server instance). The database also caps new rows per minute. */
+const HITS = new Map();
+function tooMany(request) {
+  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip") || "?";
+  const now = Date.now();
+  const list = (HITS.get(ip) ?? []).filter((t) => now - t < 10 * 60_000);
+  list.push(now);
+  if (HITS.size > 5000) HITS.clear();
+  HITS.set(ip, list);
+  return list.length > 20; // 20 submissions per 10 minutes per IP (campus Wi-Fi shares one IP)
+}
+
+/** Inserts with a fresh reference; retries once if that random reference already exists. */
+async function insert(table, row, prefix, dupCode, logName) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const data = { ...row, reference: reference(prefix) };
+    const { error } = await supabase.from(table).insert(data);
+    if (!error) return Response.json({ ok: true, reference: data.reference });
+    if (error.code === "23505" && /reference/i.test(error.message ?? "")) continue;
+    const res = known(error, dupCode);
+    if (res) return res;
+    console.error(`[eunoia-2nd] ${logName} insert failed`, error.code, error.message);
+    return fail("server_error", 500);
+  }
   return fail("server_error", 500);
 }
 
 export async function POST(request) {
   if (!(request.headers.get("content-type") ?? "").includes("application/json")) return fail("invalid_payload", 415);
+  if (tooMany(request)) return fail("rate_limited", 429);
 
   let body;
   try {
@@ -114,7 +140,6 @@ export async function POST(request) {
     return insert(
       "eunoia2_registrations",
       {
-        reference: reference("IDEA"),
         track: "ideathon",
         team_name: teamName,
         members,
@@ -124,6 +149,7 @@ export async function POST(request) {
         discovery: text(body.discovery, 40) || null,
         visitor_fallback: body.visitor_fallback === true,
       },
+      "IDEA",
       "duplicate_email",
       "participant",
     );
@@ -133,11 +159,11 @@ export async function POST(request) {
     return insert(
       "eunoia2_visitors",
       {
-        reference: reference("VIS"),
         ...p,
         interests: pickList(body.interests, INTERESTS),
         discovery: text(body.discovery, 40) || null,
       },
+      "VIS",
       "duplicate_email",
       "visitor",
     );
@@ -151,7 +177,6 @@ export async function POST(request) {
   return insert(
     "eunoia2_organizers",
     {
-      reference: reference("CREW"),
       ...p,
       teams,
       availability,
@@ -159,6 +184,7 @@ export async function POST(request) {
       motivation,
       briefing: body.briefing === true,
     },
+    "CREW",
     "duplicate_organizer",
     "organizer",
   );
