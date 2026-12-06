@@ -174,5 +174,16 @@
         "category": "Exhibition",
         "image": "/images/formatech-expo.png",
         "featuredImage": "/images/events/formatech-4.webp"
+    },
+    {
+        "id": "20",
+        "title": "EUNOIA 2nd Edition",
+        "description": "EUNOIA returns on 12 December 2026 for a full day exploring human connection in an AI-driven world, with an ideathon, cultural village, activities and more.",
+        "date": "2026-12-12",
+        "tags": ["2nd edition", "Ideathon", "Human connections"],
+        "category": "Ideathon",
+        "image": "/images/eunoia-2nd-edition-sticker.webp",
+        "imageFit": "contain",
+        "path": "register/eunoia-2nd"
     }
 ]

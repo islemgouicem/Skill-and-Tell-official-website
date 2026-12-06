@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BASE, CREW_TEAMS, EVENT } from "../content";
+import { BASE, ORGANIZER_TEAMS, EVENT } from "../content";
 import Ticket from "../Ticket";
 import { Checkbox, Chips, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload, postJSON } from "./kit";
 
@@ -14,7 +14,7 @@ const AVAIL = [
 function validate(f) {
   const e = {};
   checkPerson(f.me, "me.", e);
-  if (!f.teams.length) e.teams = "pick at least one team";
+  if (!f.team) e.team = "choose Logistics or Media";
   if (!f.availability.length) e.availability = "when can you help?";
   if (f.why.trim().length < 30) e.why = "a few more words (30+ characters)";
   if (!f.consent) e.consent = "we need your ok to process your application";
@@ -27,7 +27,7 @@ export default function OrganizerForm() {
   useEffect(() => {
     openedAt.current = Date.now();
   }, []);
-  const [f, setF] = useState({ me: emptyPerson(), teams: [], availability: [], experience: "", why: "", consent: false, briefing: false });
+  const [f, setF] = useState({ me: emptyPerson(), team: "", availability: [], experience: "", why: "", consent: false, briefing: false });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
@@ -52,7 +52,7 @@ export default function OrganizerForm() {
       await postJSON("/api/eunoia-2nd", {
         kind: "organizer",
         ...personPayload(f.me),
-        teams: f.teams,
+        team: f.team,
         availability: f.availability,
         experience: f.experience.trim(),
         motivation: f.why.trim(),
@@ -72,7 +72,7 @@ export default function OrganizerForm() {
       <div className="eun-pass">
         <div className="eun-pass__top">
           <div className="eun-pass__kicker">WHAT YOU GET</div>
-          <div className="eun-pass__title">THE CREW PACK</div>
+          <div className="eun-pass__title">THE ORGANISER PACK</div>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8, fontWeight: 600 }}>
             <li>✦ Lunch and coffee breaks</li>
             <li>✦ Backstage access all day</li>
@@ -81,7 +81,7 @@ export default function OrganizerForm() {
         </div>
         <div className="eun-pass__bottom">
           <span className="eun-barcode" aria-hidden="true" />
-          <span className="eun-pass__code">CREW</span>
+          <span className="eun-pass__code">ORGANISER</span>
         </div>
       </div>
       <div className="eun-sticky eun-sticky--tape" data-c="cream" style={{ rotate: "-2deg" }}>
@@ -98,9 +98,9 @@ export default function OrganizerForm() {
   return (
     <FormPage
       kicker="behind the scenes"
-      title="JOIN THE CREW"
+      title="JOIN THE ORGANISERS"
       rose={[9, 10, 11, 12]}
-      intro="Tell us who you are and where you would like to help. We match you with a team."
+      intro="Tell us who you are and choose whether you would like to help with Logistics or Media."
       aside={aside}
     >
       <form onSubmit={onSubmit} noValidate>
@@ -109,9 +109,9 @@ export default function OrganizerForm() {
           <PersonFields value={f.me} onChange={set("me")} errors={errors} prefix="me." namePlaceholder="e.g. Lina Haddad" autofill />
         </Step>
 
-        <Step n="2" title="WHERE WOULD YOU HELP?" hint="Pick up to 3 teams.">
-          <Chips options={CREW_TEAMS} value={f.teams} onChange={set("teams")} multi max={3} label="Teams" />
-          {errors.teams && <span className="eun-field__err" style={{ display: "block", marginTop: 8 }}>{errors.teams}</span>}
+        <Step n="2" title="YOUR ORGANISER TEAM" hint="Choose one team.">
+          <Chips options={ORGANIZER_TEAMS} value={f.team} onChange={set("team")} label="Organiser team" />
+          {errors.team && <span className="eun-field__err" style={{ display: "block", marginTop: 8 }}>{errors.team}</span>}
         </Step>
 
         <Step n="3" title="WHEN CAN YOU HELP?">
@@ -160,7 +160,7 @@ export default function OrganizerForm() {
       </form>
 
       {status === "signing" && (
-        <Signing name={f.me.fullName.trim() || "EUNOIA"} label="signed by the new crew member" stamp="WELCOME" ready={ready} onDone={() => router.push(`${BASE}/organizer/done`)} />
+        <Signing name={f.me.fullName.trim() || "EUNOIA"} label="signed by the new organiser" stamp="WELCOME" ready={ready} onDone={() => router.push(`${BASE}/organizer/done`)} />
       )}
     </FormPage>
   );

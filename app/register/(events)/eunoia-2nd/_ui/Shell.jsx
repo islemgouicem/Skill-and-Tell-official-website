@@ -83,7 +83,7 @@ export default function Shell({ children, tabs = "chapters", activeTab }) {
     { ...HOME, href: `${BASE}#top`, id: "home" },
     { href: `${BASE}/register`, label: "Ideathon", short: "Idea", n: "A", color: "pink", id: "ideathon" },
     { href: `${BASE}/visit`, label: "Visit", short: "Visit", n: "B", color: "cyan", id: "visit" },
-    { href: `${BASE}/organizer`, label: "Crew", short: "Crew", n: "C", color: "rose", id: "crew" },
+    { href: `${BASE}/organizer`, label: "Organiser", short: "Organiser", n: "C", color: "rose", id: "crew" },
   ];
 
   const label = (t) => (

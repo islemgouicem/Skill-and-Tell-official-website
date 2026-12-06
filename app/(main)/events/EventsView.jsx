@@ -64,7 +64,7 @@ function Featured({ event }) {
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <span data-reveal="fade" className="snt-eyebrow">01 , {event.status === "upcoming" ? "Next up" : "Latest"}</span>
         <div className="mt-8 grid overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] lg:grid-cols-2">
-          <div data-reveal="clip" className="group relative min-h-[340px] overflow-hidden lg:min-h-[560px]">
+          <div data-reveal="clip" className="group relative min-h-[340px] overflow-hidden bg-Main-700 lg:min-h-[560px]">
             <div data-parallax="-0.2" className="absolute -inset-y-[12%] inset-x-0">
               {/* "featuredImage" in events.json overrides the card image for this big card only */}
               <EventArt event={{ ...event, image: event.featuredImage ?? event.image }} sizes="(min-width:1024px) 50vw, 100vw" />

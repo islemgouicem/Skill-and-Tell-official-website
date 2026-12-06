@@ -6,15 +6,24 @@ import Tilt from "@/components/motion/Tilt";
 
 export function EventArt({ event, sizes = "(min-width:1024px) 33vw, 90vw", className = "" }) {
   if (event.image) {
-    return (
+    const contain = event.imageFit === "contain";
+    const image = (
       <Image
         src={event.image}
         alt={`${event.title} , Skill&Tell event`}
         fill
         sizes={sizes}
-        className={`object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.06] ${className}`}
+        className={`${contain ? "object-contain p-8 md:p-12 drop-shadow-[0_0_28px_rgba(91,220,255,0.2)]" : "object-cover"} transition-transform duration-[1.2s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.06] ${className}`}
       />
     );
+    if (contain) {
+      return (
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(108, 48, 154, 0.65), #170b2a 72%)" }}>
+          {image}
+        </div>
+      );
+    }
+    return image;
   }
   return (
     <div className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[radial-gradient(70%_60%_at_30%_20%,#7b2cbf_0%,#1a0132_60%,#0a001a_100%)]">

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { IMG } from "./assets";
-import { AGENDA, BASE, CHALLENGES, EVENT, IDEATHON, SCHOOLS, SPONSORS, STATS, VILLAGE, CREW_TEAMS } from "./content";
+import { AGENDA, BASE, CHALLENGES, EVENT, IDEATHON, SCHOOLS, SPONSORS, STATS, VILLAGE, ORGANIZER_TEAMS } from "./content";
 import { Chapter, Check, PenMark, Spark, Wordmark } from "./bits";
 import Ticket from "./Ticket";
 import Countdown from "./Countdown";
@@ -90,7 +90,7 @@ function Hero() {
           <div className="eun-hero__ctas" data-hero-in>
             <Ticket href={`${BASE}/register`} stub="✦">Join the Ideathon</Ticket>
             <a href={`${BASE}/visit`} className="eun-link">Come as a visitor →</a>
-            <a href={`${BASE}/organizer`} className="eun-link">Join the crew →</a>
+            <a href={`${BASE}/organizer`} className="eun-link">Become an organiser →</a>
           </div>
         </div>
       </div>
@@ -360,16 +360,16 @@ function Crew() {
       <div className="eun-wrap">
         <div className="eun-crew__grid">
           <div>
-            <Chapter n="05" kicker="join the crew" id="crew-title">BE THE MAGIC BEHIND EUNOIA</Chapter>
-            <p className="eun-lead" data-reveal>EUNOIA is made by around 80 organisers. Pick the team where you’d shine.</p>
+            <Chapter n="05" kicker="join the organisers" id="crew-title">BE THE MAGIC BEHIND EUNOIA</Chapter>
+            <p className="eun-lead" data-reveal>EUNOIA is made by around 80 organisers. Choose Logistics or Media and help bring the day to life.</p>
             <div className="eun-tags" data-tags>
-              {CREW_TEAMS.map((t) => <span key={t} className="eun-tag" data-tag>{t.toUpperCase()}</span>)}
+              {ORGANIZER_TEAMS.map((t) => <span key={t} className="eun-tag" data-tag>{t.toUpperCase()}</span>)}
             </div>
             <ul className="eun-perks">
               <li>Lunch and coffee breaks</li>
               <li>Backstage access, new skills, new friends</li>
             </ul>
-            <Ticket href={`${BASE}/organizer`} tone="rose" stub="✦">Apply to the crew</Ticket>
+            <Ticket href={`${BASE}/organizer`} tone="rose" stub="✦">Apply as an organiser</Ticket>
           </div>
           <CrewLetter />
         </div>
@@ -470,7 +470,7 @@ function Footer() {
               <ul>
                 <li><a href={`${BASE}/register`}>Join the Ideathon</a></li>
                 <li><a href={`${BASE}/visit`}>Come as a visitor</a></li>
-                <li><a href={`${BASE}/organizer`}>Join the crew</a></li>
+                <li><a href={`${BASE}/organizer`}>Become an organiser</a></li>
               </ul>
             </div>
             <div>

@@ -32,7 +32,7 @@ export const CHAPTERS = [
   { id: "programme", n: "02", label: "Programme", short: "Events", color: "cyan" },
   { id: "agenda", n: "03", label: "Agenda", short: "Agenda", color: "cream" },
   { id: "memories", n: "04", label: "Season 1", short: "S.1", color: "peri" },
-  { id: "crew", n: "05", label: "Crew", short: "Crew", color: "rose" },
+  { id: "crew", n: "05", label: "Organisers", short: "Organisers", color: "rose" },
   { id: "sponsors", n: "06", label: "Sponsors", short: "Spons.", color: "cream" },
   { id: "faq", n: "07", label: "FAQ", short: "FAQ", color: "sky" },
 ];
@@ -101,15 +101,9 @@ export const CHALLENGES = [
 
 export const SCHOOLS = ["ENSIA", "ESI Alger", "ESI SBA", "USTHB Bab Ezzouar", "ENP"];
 
-export const CREW_TEAMS = [
+export const ORGANIZER_TEAMS = [
   "Logistics",
-  "Hospitality",
-  "Cultural Village",
-  "Media & Design",
-  "Relex & Sponsoring",
-  "Registration desk",
-  "Challenges & Jury",
-  "Run & Picnic",
+  "Media",
 ];
 
 export const FAQ = [

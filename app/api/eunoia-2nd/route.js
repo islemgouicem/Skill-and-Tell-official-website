@@ -22,7 +22,7 @@ const STUDENT_ID = /^20(1[5-9]|2[0-9])[0-9]{8}$/; // entry year + 8 digits
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
 const CHALLENGES = ["off_the_grid", "open_canvas"];
 const INTERESTS = ["village", "activities", "trainings", "pitches"];
-const TEAMS = ["Logistics", "Hospitality", "Cultural Village", "Media & Design", "Relex & Sponsoring", "Registration desk", "Challenges & Jury", "Run & Picnic"];
+const ORGANIZER_TEAMS = ["Logistics", "Media"];
 const AVAIL = ["prep", "setup", "day"];
 
 const MESSAGES = {
@@ -31,7 +31,7 @@ const MESSAGES = {
   duplicate_email: "This email is already registered.",
   duplicate_team: "A team with this name is already registered.",
   duplicate_student_id: "This student ID is already registered.",
-  duplicate_organizer: "You have already applied to the crew with this email or student ID.",
+  duplicate_organizer: "You have already applied as an organiser with this email or student ID.",
   server_error: "We could not save your form right now. Please try again in a moment.",
   too_fast: "That was very fast! Please check your details and send the form again.",
   rate_limited: "Lots of people are registering right now. Please try again in a minute.",
@@ -170,15 +170,15 @@ export async function POST(request) {
   }
 
   // organizer
-  const teams = pickList(body.teams, TEAMS);
+  const team = text(body.team, 40);
   const availability = pickList(body.availability, AVAIL);
   const motivation = text(body.motivation, 1200);
-  if (teams.length < 1 || teams.length > 3 || !availability.length || motivation.length < 30) return fail("invalid_payload");
+  if (!ORGANIZER_TEAMS.includes(team) || !availability.length || motivation.length < 30) return fail("invalid_payload");
   return insert(
     "eunoia2_organizers",
     {
       ...p,
-      teams,
+      teams: [team],
       availability,
       experience: text(body.experience, 1200) || null,
       motivation,

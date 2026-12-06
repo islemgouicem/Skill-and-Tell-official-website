@@ -4,7 +4,7 @@ import { BASE } from "../../_ui/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = {
-  ...pageMetadata({ title: "Welcome aboard · EUNOIA 2nd edition", description: "Your EUNOIA crew application is in.", path: "/register/eunoia-2nd/organizer/done" }),
+  ...pageMetadata({ title: "Organiser application received · EUNOIA 2nd edition", description: "Your EUNOIA organiser application is in.", path: "/register/eunoia-2nd/organizer/done" }),
   robots: { index: false },
 };
 
@@ -19,7 +19,7 @@ export default function OrganizerDone() {
           <Sealed
             title="THANK YOU!"
             backHref={`${BASE}#top`}
-            lines={["We read every application and will email you with your team."]}
+            lines={["We read every application and will email you with next steps."]}
           />
         }
       />
