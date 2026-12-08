@@ -113,7 +113,7 @@ export const FAQ = [
   { q: "What if our team is not selected?", a: "Places are limited. Tick the visitor box in the form and, if your team is not selected, its members will be registered as visitors automatically." },
   { q: "Can I just come and visit?", a: "Yes! Register as a visitor to explore the Cultural Village stands, join the activities and attend the state-approved trainings." },
   { q: "Do I need to register for the runs, ping pong or trainings?", a: "No. The runs, ping pong, the picnic and the state-approved trainings are open to everyone at the event." },
-  { q: "Why do you need my student ID?", a: "We use it to check everyone in at the entrance. It is your year followed by 8 digits, for example 202312345678." },
+  { q: "Why do you need my student ID?", a: "We use it to check everyone in at the entrance. Enter your student ID as shown on your card, including any letters." },
   { q: "How can my company support EUNOIA?", a: "We would love that. Write to skill.and.tell@ensia.edu.dz and ask for the sponsoring document, we’ll build a package together." },
 ];
 
@@ -125,8 +125,8 @@ export const VISITOR_INTERESTS = [
   { id: "pitches", label: "Watching the Ideathon pitches" },
 ];
 
-/* Student ID: entry year (20YY) followed by 8 digits, e.g. 202312345678. */
-export const STUDENT_ID = /^20(1[5-9]|2[0-9])[0-9]{8}$/;
+/* Student IDs may contain letters, such as DZ, as well as numbers. */
+export const STUDENT_ID = /^[a-z0-9]+$/i;
 
 export const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
 export const DISCOVERY = ["Instagram", "LinkedIn", "A friend", "My club", "At school", "Other"];

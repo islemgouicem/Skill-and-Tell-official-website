@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const MAX_BODY = 16_000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const PHONE = /^\+?[0-9\s().-]{9,20}$/;
-const STUDENT_ID = /^20(1[5-9]|2[0-9])[0-9]{8}$/; // entry year + 8 digits
+const STUDENT_ID = /^[a-z0-9]+$/i;
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
 const CHALLENGES = ["off_the_grid", "open_canvas"];
 const INTERESTS = ["village", "activities", "trainings", "pitches"];
@@ -27,7 +27,7 @@ const AVAIL = ["prep", "setup", "day"];
 
 const MESSAGES = {
   invalid_payload: "Some details are not valid. Please review the form.",
-  invalid_student_id: "Your student ID should be 12 digits: your year followed by 8 digits (e.g. 202312345678).",
+  invalid_student_id: "Your student ID should contain letters and numbers only (up to 20 characters).",
   duplicate_email: "This email is already registered.",
   duplicate_team: "A team with this name is already registered.",
   duplicate_student_id: "This student ID is already registered.",

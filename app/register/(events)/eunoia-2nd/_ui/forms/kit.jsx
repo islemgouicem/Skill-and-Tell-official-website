@@ -80,7 +80,7 @@ export function checkPerson(p, prefix, e) {
   if (!PHONE.test(p.phone.trim())) e[`${prefix}phone`] = "a reachable phone number";
   if (p.school.trim().length < 2) e[`${prefix}school`] = "where do you study?";
   if (!p.year) e[`${prefix}year`] = "pick a year";
-  if (!STUDENT_ID.test(cleanId(p.studentId))) e[`${prefix}studentId`] = "12 digits: your year + 8 digits, e.g. 202312345678";
+  if (!STUDENT_ID.test(cleanId(p.studentId))) e[`${prefix}studentId`] = "Use letters and numbers only";
 }
 
 export const personPayload = (p) => ({
@@ -108,8 +108,8 @@ export function PersonFields({ value, onChange, errors = {}, prefix = "", namePl
       <Field label="Phone" required error={err("phone")}>
         <input className="eun-input" type="tel" value={value.phone} onChange={set("phone")} placeholder="0555 00 00 00" autoComplete={ac("tel")} maxLength={24} />
       </Field>
-      <Field label="Student ID" required error={err("studentId")} hint={err("studentId") ? null : "Your year + 8 digits"}>
-        <input className="eun-input" inputMode="numeric" value={value.studentId} onChange={set("studentId")} placeholder="202312345678" autoComplete="off" maxLength={16} />
+      <Field label="Student ID" required error={err("studentId")} hint={err("studentId") ? null : "Letters and numbers accepted"}>
+        <input className="eun-input" value={value.studentId} onChange={set("studentId")} placeholder="202312345678" autoComplete="off" maxLength={20} />
       </Field>
       <Field label="School / university" required error={err("school")}>
         <input className="eun-input" value={value.school} onChange={set("school")} placeholder="e.g. ENSIA" autoComplete={ac("organization")} maxLength={120} />

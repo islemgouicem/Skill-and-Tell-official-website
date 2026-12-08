@@ -68,7 +68,7 @@ create table if not exists public.eunoia2_organizers (
   tshirt_size    text not null check (tshirt_size in ('XS', 'S', 'M', 'L', 'XL', 'XXL')),
   teams          text[] not null check (
                    cardinality(teams) between 1 and 3
-                   and teams <@ array['Logistics', 'Hospitality', 'Cultural Village', 'Media & Design', 'Relex & Sponsoring', 'Registration desk', 'Challenges & Jury', 'Run & Picnic']::text[]),
+                   and teams <@ array['Logistics', 'Hospitality', 'Cultural Village', 'Media', 'Media & Design', 'Relex & Sponsoring', 'Registration desk', 'Challenges & Jury', 'Run & Picnic']::text[]),
   availability   text[] not null check (cardinality(availability) between 1 and 3 and availability <@ array['prep', 'setup', 'day']::text[]),
   experience     text check (experience is null or char_length(experience) <= 1200),
   motivation     text not null check (char_length(btrim(motivation)) between 30 and 1200),
