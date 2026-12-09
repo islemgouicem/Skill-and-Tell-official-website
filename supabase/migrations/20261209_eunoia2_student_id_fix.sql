@@ -51,7 +51,7 @@ alter table public.eunoia2_registrations alter column tshirt_size drop not null;
 alter table public.eunoia2_organizers    alter column tshirt_size drop not null;
 
 -- 5. closing times (Algeria time, UTC+01:00), enforced by the database clock:
---    organisers close 10 Dec 2026 at 00:00, Ideathon teams and visitors close 10 Dec 2026 at 18:00.
+--    all forms (organisers, Ideathon teams, visitors) close 10 Dec 2026 at 18:00.
 --    Same function as before (flood guard + no person in two teams), plus the closing check first.
 create or replace function public.eunoia2_before_insert()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -62,7 +62,7 @@ declare
   closes timestamptz;
 begin
   closes := case TG_TABLE_NAME
-    when 'eunoia2_organizers'    then timestamptz '2026-12-10 00:00:00+01'
+    when 'eunoia2_organizers'    then timestamptz '2026-12-10 18:00:00+01'
     when 'eunoia2_registrations' then timestamptz '2026-12-10 18:00:00+01'
     when 'eunoia2_visitors'      then timestamptz '2026-12-10 18:00:00+01'
   end;

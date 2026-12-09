@@ -1,10 +1,10 @@
 /**
- * EUNOIA 2nd edition: when each registration form closes (Algeria time, UTC+01:00).
+ * EUNOIA 2nd edition: all registration forms close on 10 Dec 2026 at 18:00 (Algeria time, UTC+01:00).
  * The database enforces the same times (supabase/migrations/20261209_eunoia2_student_id_fix.sql),
  * so a late submission is refused even from a page left open.
  */
 export const CLOSES_AT = {
-  organizer: "2026-12-10T00:00:00+01:00", // tonight, midnight
+  organizer: "2026-12-10T18:00:00+01:00",
   participant: "2026-12-10T18:00:00+01:00",
   visitor: "2026-12-10T18:00:00+01:00",
 };
