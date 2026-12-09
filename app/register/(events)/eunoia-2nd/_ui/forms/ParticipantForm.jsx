@@ -1,13 +1,14 @@
 "use client";
+import { saveForm } from "./db";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion/gsap";
 import { BASE, CHALLENGES, DISCOVERY, EVENT, IDEATHON } from "../content";
 import Ticket from "../Ticket";
-import { Checkbox, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload, postJSON } from "./kit";
+import { Checkbox, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload } from "./kit";
 
 const OPTIONS = CHALLENGES.map((c) => ({ id: c.id, badge: c.level, title: c.name, meta: c.short, gear: c.gear, hard: c.id === "off_the_grid" }));
-const cleanId = (v) => String(v ?? "").replace(/\s+/g, "");
+const cleanId = (v) => String(v ?? "").replace(/\s+/g, "").toUpperCase();
 
 function validate(f) {
   const e = {};
@@ -78,17 +79,15 @@ export default function ParticipantForm() {
     setReady(false);
     setStatus("signing");
     try {
-      await postJSON("/api/eunoia-2nd", {
-        kind: "participant",
+      await saveForm("participant", {
+        track: "ideathon",
         challenge: f.challenge,
         team_name: f.teamName.trim(),
         ...personPayload(f.leader),
         members: f.mates.map(personPayload),
         motivation: f.why.trim(),
-        discovery: f.discovery,
-        visitor_fallback: f.fallback,
-        privacy_consent: f.consent,
-        elapsed_ms: Date.now() - openedAt.current,
+        discovery: f.discovery || null,
+        visitor_fallback: f.fallback === true,
       });
       setReady(true);
     } catch (err) {

@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const MAX_BODY = 16_000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 const PHONE = /^\+?[0-9\s().-]{9,20}$/;
-const STUDENT_ID = /^[a-z0-9]+$/i;
+const STUDENT_ID = /^[A-Z0-9]{1,20}$/; // must match the database check (20261209 migration)
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
 const CHALLENGES = ["off_the_grid", "open_canvas"];
 const INTERESTS = ["village", "activities", "trainings", "pitches"];
@@ -52,7 +52,7 @@ function person(body) {
     phone: text(body.phone, 24),
     school: text(body.school, 120),
     year_of_study: text(body.year_of_study, 20),
-    student_id: text(body.student_id, 20).replace(/\s+/g, ""),
+    student_id: text(body.student_id, 40).replace(/\s+/g, "").toUpperCase(),
   };
   if (p.full_name.length < 3 || !EMAIL.test(p.email) || !PHONE.test(p.phone) || p.school.length < 2) return null;
   if (!YEARS.includes(p.year_of_study)) return null;
@@ -62,6 +62,11 @@ function person(body) {
 /** Turns a database refusal into the right friendly message (null = unknown case). */
 function known(error, fallback) {
   if (error?.code === "P0001" && /rate_limited/.test(error.message ?? "")) return fail("rate_limited", 429);
+  if (error?.code === "23514") {
+    // a CHECK constraint refused a value the API let through: log it so the mismatch is visible
+    console.error("[eunoia-2nd] check constraint refused a row", error.message, error.details);
+    return /student/i.test(error.message ?? "") ? fail("invalid_student_id") : fail("invalid_payload");
+  }
   if (error?.code !== "23505") return null;
   const m = error.message ?? "";
   if (/inside the team/i.test(m)) return fail("duplicate_in_team", 409);
@@ -93,7 +98,7 @@ async function insert(table, row, prefix, dupCode, logName) {
     if (error.code === "23505" && /reference/i.test(error.message ?? "")) continue;
     const res = known(error, dupCode);
     if (res) return res;
-    console.error(`[eunoia-2nd] ${logName} insert failed`, error.code, error.message);
+    console.error(`[eunoia-2nd] ${logName} insert failed`, error.code, error.message, error.details, error.hint);
     return fail("server_error", 500);
   }
   return fail("server_error", 500);

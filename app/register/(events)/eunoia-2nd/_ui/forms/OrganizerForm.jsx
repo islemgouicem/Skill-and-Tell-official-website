@@ -1,9 +1,10 @@
 "use client";
+import { saveForm } from "./db";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BASE, ORGANIZER_TEAMS, EVENT } from "../content";
 import Ticket from "../Ticket";
-import { Checkbox, Chips, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload, postJSON } from "./kit";
+import { Checkbox, Chips, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload } from "./kit";
 
 const AVAIL = [
   { id: "prep", title: "PREP WEEKS", line: "Meetings and preparation before the day", c: "cream" },
@@ -49,16 +50,13 @@ export default function OrganizerForm() {
     setReady(false);
     setStatus("signing");
     try {
-      await postJSON("/api/eunoia-2nd", {
-        kind: "organizer",
+      await saveForm("organizer", {
         ...personPayload(f.me),
-        team: f.team,
+        teams: [f.team],
         availability: f.availability,
-        experience: f.experience.trim(),
+        experience: f.experience.trim() || null,
         motivation: f.why.trim(),
-        briefing: f.briefing,
-        privacy_consent: f.consent,
-        elapsed_ms: Date.now() - openedAt.current,
+        briefing: f.briefing === true,
       });
       setReady(true);
     } catch (err) {

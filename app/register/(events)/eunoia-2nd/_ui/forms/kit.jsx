@@ -72,7 +72,7 @@ export function Checkbox({ checked, onChange, children }) {
 /* ---------------------------------------------------------- one person's details */
 export const emptyPerson = () => ({ fullName: "", email: "", phone: "", school: "", year: "", studentId: "" });
 
-const cleanId = (v) => String(v ?? "").replace(/\s+/g, "");
+const cleanId = (v) => String(v ?? "").replace(/\s+/g, "").toUpperCase();
 
 export function checkPerson(p, prefix, e) {
   if (p.fullName.trim().length < 3) e[`${prefix}fullName`] = "full name please";

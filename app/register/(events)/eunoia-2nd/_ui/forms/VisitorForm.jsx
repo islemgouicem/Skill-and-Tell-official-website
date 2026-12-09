@@ -1,9 +1,10 @@
 "use client";
+import { saveForm } from "./db";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BASE, DISCOVERY, EVENT, VISITOR_INTERESTS } from "../content";
 import Ticket from "../Ticket";
-import { Checkbox, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload, postJSON } from "./kit";
+import { Checkbox, Field, FormPage, PersonFields, Signing, Step, checkPerson, emptyPerson, personPayload } from "./kit";
 
 function validate(f) {
   const e = {};
@@ -41,13 +42,10 @@ export default function VisitorForm() {
     setReady(false);
     setStatus("signing");
     try {
-      await postJSON("/api/eunoia-2nd", {
-        kind: "visitor",
+      await saveForm("visitor", {
         ...personPayload(f.me),
         interests: f.interests,
-        discovery: f.discovery,
-        privacy_consent: f.consent,
-        elapsed_ms: Date.now() - openedAt.current,
+        discovery: f.discovery || null,
       });
       setReady(true);
     } catch (err) {

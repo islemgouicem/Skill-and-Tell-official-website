@@ -126,7 +126,7 @@ export const VISITOR_INTERESTS = [
 ];
 
 /* Student IDs may contain letters, such as DZ, as well as numbers. */
-export const STUDENT_ID = /^[a-z0-9]+$/i;
+export const STUDENT_ID = /^[A-Za-z0-9]{1,20}$/;
 
 export const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Master / PhD", "Other"];
 export const DISCOVERY = ["Instagram", "LinkedIn", "A friend", "My club", "At school", "Other"];
