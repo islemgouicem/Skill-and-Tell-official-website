@@ -1,5 +1,6 @@
 "use client";
 import { saveForm } from "./db";
+import ClosedGate from "./Closed";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion/gsap";
@@ -128,6 +129,8 @@ export default function ParticipantForm() {
   );
 
   return (
+    <>
+      <ClosedGate kind="participant" />
     <FormPage
       kicker="the ideathon · registrations open"
       title="SAVE YOUR SEAT"
@@ -223,5 +226,6 @@ export default function ParticipantForm() {
         />
       )}
     </FormPage>
+    </>
   );
 }

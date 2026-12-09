@@ -1,5 +1,6 @@
 "use client";
 import { saveForm } from "./db";
+import ClosedGate from "./Closed";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BASE, DISCOVERY, EVENT, VISITOR_INTERESTS } from "../content";
@@ -85,6 +86,8 @@ export default function VisitorForm() {
   );
 
   return (
+    <>
+      <ClosedGate kind="visitor" />
     <FormPage
       kicker="come as a visitor"
       title="SEE YOU THERE"
@@ -138,5 +141,6 @@ export default function VisitorForm() {
         <Signing name={f.me.fullName.trim() || "EUNOIA"} label="signed by our guest" stamp="WELCOME" ready={ready} onDone={() => router.push(`${BASE}/visit/done`)} />
       )}
     </FormPage>
+    </>
   );
 }

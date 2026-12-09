@@ -1,5 +1,5 @@
 -- =====================================================================
--- 2026-12-09 · EUNOIA 2nd edition: student ID format fix
+-- 2026-12-09 · EUNOIA 2nd edition: student ID format fix + closing times
 -- The site now accepts student IDs with letters (e.g. DZ…), up to 20
 -- characters, but the database still required 20YY + 8 digits, so every
 -- other ID was rejected and the form showed "We could not save your form".
@@ -50,7 +50,62 @@ alter table public.eunoia2_registrations add constraint eunoia2_members_values_c
 alter table public.eunoia2_registrations alter column tshirt_size drop not null;
 alter table public.eunoia2_organizers    alter column tshirt_size drop not null;
 
--- 5. check: this should return no rows
+-- 5. closing times (Algeria time, UTC+01:00), enforced by the database clock:
+--    organisers close 10 Dec 2026 at 00:00, Ideathon teams and visitors close 10 Dec 2026 at 18:00.
+--    Same function as before (flood guard + no person in two teams), plus the closing check first.
+create or replace function public.eunoia2_before_insert()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  recent int;
+  ids text[];
+  emails text[];
+  closes timestamptz;
+begin
+  closes := case TG_TABLE_NAME
+    when 'eunoia2_organizers'    then timestamptz '2026-12-10 00:00:00+01'
+    when 'eunoia2_registrations' then timestamptz '2026-12-10 18:00:00+01'
+    when 'eunoia2_visitors'      then timestamptz '2026-12-10 18:00:00+01'
+  end;
+  if closes is not null and now() >= closes then
+    raise exception 'eunoia2_closed' using errcode = 'P0001';
+  end if;
+
+  execute format('select count(*) from public.%I where created_at > now() - interval ''1 minute''', TG_TABLE_NAME) into recent;
+  if recent >= 40 then
+    raise exception 'eunoia2_rate_limited' using errcode = 'P0001';
+  end if;
+  if TG_TABLE_NAME = 'eunoia2_registrations' then
+    ids    := array[new.student_id]   || array(select m->>'student_id'    from jsonb_array_elements(new.members) m);
+    emails := array[lower(new.email)] || array(select lower(m->>'email') from jsonb_array_elements(new.members) m);
+    if (select count(distinct x) from unnest(ids) x) <> cardinality(ids) then
+      raise exception 'duplicate key: eunoia2 student_id repeated inside the team' using errcode = '23505';
+    end if;
+    if (select count(distinct x) from unnest(emails) x) <> cardinality(emails) then
+      raise exception 'duplicate key: eunoia2 email repeated inside the team' using errcode = '23505';
+    end if;
+    if exists (select 1 from public.eunoia2_registrations r
+               where r.student_id = any(ids)
+                  or exists (select 1 from jsonb_array_elements(r.members) m where m->>'student_id' = any(ids))) then
+      raise exception 'duplicate key: eunoia2 student_id already in a team' using errcode = '23505';
+    end if;
+    if exists (select 1 from public.eunoia2_registrations r
+               where lower(r.email) = any(emails)
+                  or exists (select 1 from jsonb_array_elements(r.members) m where lower(m->>'email') = any(emails))) then
+      raise exception 'duplicate key: eunoia2 email already in a team' using errcode = '23505';
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.eunoia2_before_insert() from public, anon, authenticated;
+
+drop trigger if exists eunoia2_before_insert on public.eunoia2_registrations;
+drop trigger if exists eunoia2_before_insert on public.eunoia2_visitors;
+drop trigger if exists eunoia2_before_insert on public.eunoia2_organizers;
+create trigger eunoia2_before_insert before insert on public.eunoia2_registrations for each row execute function public.eunoia2_before_insert();
+create trigger eunoia2_before_insert before insert on public.eunoia2_visitors      for each row execute function public.eunoia2_before_insert();
+create trigger eunoia2_before_insert before insert on public.eunoia2_organizers    for each row execute function public.eunoia2_before_insert();
+
+-- 6. check: this should return no rows
 select conrelid::regclass, conname, pg_get_constraintdef(oid)
 from pg_constraint
 where conrelid in ('public.eunoia2_registrations'::regclass, 'public.eunoia2_visitors'::regclass, 'public.eunoia2_organizers'::regclass)

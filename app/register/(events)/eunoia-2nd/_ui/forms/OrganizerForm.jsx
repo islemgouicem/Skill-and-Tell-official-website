@@ -1,5 +1,6 @@
 "use client";
 import { saveForm } from "./db";
+import ClosedGate from "./Closed";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BASE, ORGANIZER_TEAMS, EVENT } from "../content";
@@ -94,6 +95,8 @@ export default function OrganizerForm() {
   );
 
   return (
+    <>
+      <ClosedGate kind="organizer" />
     <FormPage
       kicker="behind the scenes"
       title="JOIN THE ORGANISERS"
@@ -161,5 +164,6 @@ export default function OrganizerForm() {
         <Signing name={f.me.fullName.trim() || "EUNOIA"} label="signed by the new organiser" stamp="WELCOME" ready={ready} onDone={() => router.push(`${BASE}/organizer/done`)} />
       )}
     </FormPage>
+    </>
   );
 }

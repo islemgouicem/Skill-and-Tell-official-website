@@ -1,4 +1,7 @@
 import { supabase } from "@/lib/services/supabase";
+import { announceClosed, isClosed, syncClock } from "../closing";
+
+const CLOSED = "Registrations for this form are closed.";
 
 /**
  * EUNOIA 2nd edition: forms write straight to Supabase with the public (anon) key,
@@ -24,6 +27,7 @@ function reference(prefix) {
 function messageFor(error, kind) {
   const code = error?.code;
   const m = (error?.message ?? "") + " " + (error?.details ?? "");
+  if (code === "P0001" && /eunoia2_closed/.test(m)) return CLOSED;
   if (code === "P0001" && /rate_limited/.test(m)) return "Lots of people are registering right now. Please try again in a minute.";
   if (code === "23505") {
     if (/inside the team/i.test(m)) return "Each member needs their own email and student ID.";
@@ -45,6 +49,11 @@ function messageFor(error, kind) {
 export async function saveForm(kind, row) {
   const cfg = TABLES[kind];
   if (!cfg) throw new Error(GENERIC);
+  await syncClock();
+  if (isClosed(kind)) {
+    announceClosed(kind);
+    throw new Error(CLOSED);
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     const ref = reference(cfg.prefix);
     let error;
@@ -55,6 +64,10 @@ export async function saveForm(kind, row) {
     }
     if (!error) return ref;
     if (error.code === "23505" && /reference/i.test(error.message ?? "")) continue; // random ref collided, retry
+    if (error.code === "P0001" && /eunoia2_closed/.test(error.message ?? "")) {
+      announceClosed(kind);
+      throw new Error(CLOSED);
+    }
     console.error(`[eunoia-2nd] ${kind} insert failed`, error.code, error.message, error.details, error.hint);
     throw new Error(messageFor(error, kind));
   }
