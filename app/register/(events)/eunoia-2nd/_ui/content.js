@@ -61,7 +61,7 @@ export const AGENDA = [
   { time: "09:30", end: "10:00", title: "The Cultural Village opens", desc: "Stands and exhibitions open, visitors welcome.", tag: "everyone" },
   { time: "10:00", end: "10:40", title: "Picnic", desc: "Outdoor picnic and refreshments.", tag: "everyone" },
   { time: "11:00", end: "12:00", title: "Activities & trainings", desc: "1-lap and 3-lap runs, ping pong and state-approved trainings.", tag: "everyone" },
-  { time: "12:00", end: "13:00", title: "Lunch break", desc: "Lunch, and time to meet people.", tag: "everyone" },
+  { time: "12:00", end: "13:00", title: "Lunch break", desc: "Lunch, and time to meet people.", tag: "participants" },
   { time: "13:00", end: "16:00", title: "Ideathon working session", desc: "Teams build their ideas. Submission at 15:45.", tag: "participants", highlight: true },
   { time: "16:10", end: "17:30", title: "Project pitching", desc: "Teams pitch their projects to the jury.", tag: "participants" },
   { time: "16:30", end: "17:40", title: "Coffee break", desc: "Coffee, snacks and networking.", tag: "everyone" },
